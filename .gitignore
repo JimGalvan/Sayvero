@@ -1,0 +1,66 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+client_secret_*.json
+
+# Editor autosave / lock files — these can mirror .env and leak secrets
+\#*\#
+.#*
+*~
+*.bak
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.uv/
+
+# IDE
+.vscode/
+.idea/
+.cursor/
+pyrightconfig.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test & coverage
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# LangGraph dev server state
+.langgraph_api/
+
+# Generated at runtime — rebuilt by scripts/init_db.py
+sample/assistant/data/*.db
+sample/assistant/mcp/mail_store.json
+sample/assistant/outputs/*
+!sample/assistant/outputs/.gitkeep
+sample/assistant/research/

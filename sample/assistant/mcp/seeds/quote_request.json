@@ -1,0 +1,7 @@
+{
+  "id": "msg-1",
+  "from": "Marcus Bell <marcus@lumenlabs.example>",
+  "subject": "Quote request — seats and API bundle",
+  "date": "2025-06-20",
+  "body": "Hi Alex,\n\nWe're expanding the team and need to true up our plan for next quarter.\n\nCould you put together a quote for:\n  - 40 additional seat licenses\n  - 300k API calls per month\n  - Priority support for the year\n\nWe'd also like to understand what a volume discount looks like at this size. We're hoping to get this approved internally by the end of the month.\n\nThanks,\nMarcus Bell\nLumen Labs"
+}
