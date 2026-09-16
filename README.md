@@ -21,7 +21,8 @@ opens LangGraph Studio. Stop both with Ctrl-C.
 
 ```
 src/agent_core/      shared core: model setup and settings
-scripts/             init_db, doctor, dev launcher
+scripts/             init_db, doctor, dev launcher, install_kernel
+notebooks/           async agent notebook
 sample/hello/        the smallest agent that runs
 sample/assistant/    the full reference app
 ```
@@ -99,6 +100,28 @@ to bridge back to.
 ```bash
 uv run python scripts/dev.py --sandbox      # needs LANGSMITH_API_KEY
 ```
+
+## Notebooks
+
+```bash
+uv run python scripts/install_kernel.py
+uv run jupyter lab
+```
+
+Open [notebooks/agent.ipynb](notebooks/agent.ipynb) and select the **ai-app (async)**
+kernel. `await` works at the top level, and the agent is driven with `ainvoke`
+and `astream`.
+
+That kernel exists because of a Windows-specific problem. ipykernel forces a
+`WindowsSelectorEventLoopPolicy` at startup, and a Selector loop cannot spawn
+subprocesses — so any async tool that shells out dies with
+`NotImplementedError`. [pw_kernel.py](pw_kernel.py) installs a *subclass* of
+`WindowsProactorEventLoopPolicy`, which slips past ipykernel's
+`type(policy) is ...` check and survives. The notebook's one tool spawns a
+subprocess, so running it confirms the loop is the right one.
+
+On the stock `python3` kernel the same cell raises `NotImplementedError`. That
+contrast is the quickest way to tell which kernel is actually attached.
 
 ## Tests
 

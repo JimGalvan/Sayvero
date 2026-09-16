@@ -55,6 +55,9 @@ logs/
 .coverage
 htmlcov/
 
+# Jupyter
+.ipynb_checkpoints/
+
 # LangGraph dev server state
 .langgraph_api/
 
