@@ -19,6 +19,7 @@ Both scripts are idempotent. `uv run python scripts/doctor.py` diagnoses setup.
 ```
 src/agent_core/      model setup and settings
 scripts/             setup, init_db, doctor, dev, install_kernel
+docker/              container image for sandboxed Claude Code instances
 notebooks/           async agent notebook
 sample/hello/        smallest agent that runs
 sample/assistant/    full reference app
@@ -68,6 +69,21 @@ the roster in `subagents.py`. Nothing hardcodes the table names.
 
 `agent_sandbox.py` is the same agent with its whole filesystem inside a
 per-thread LangSmith sandbox: `scripts/dev.py --sandbox`.
+
+## Agent sandbox
+
+A container image for running a Claude Code instance against one worktree, so it
+can work unattended without reaching anything on the host but that worktree:
+
+```bash
+docker build -f docker/Dockerfile -t ai-app-agent .
+git worktree add -b feature-x ../ai-app-worktrees/feature-x
+docker run --rm -it -v "$PWD/../ai-app-worktrees/feature-x:/workspace"   -v "$PWD/.git:/repo/.git" -v ai-app-claude-auth:/claude-auth   --env-file .env -p 2024:2024 -p 5002:5002 ai-app-agent
+```
+
+[docs/agent-sandbox.md](docs/agent-sandbox.md) covers what is mounted, how the
+worktree's git links are made to resolve in the container, credential
+persistence, ngrok, and the risks that remain.
 
 ## Notebooks
 

@@ -18,6 +18,7 @@ layer boundaries, and naming rules, and it is authoritative on all three.
 - Skip try/except and defensive checks unless a real failure is known; prefer `if var:` over explicit comparisons.
 - Persistence models inherit a `Base` (UUID `id`, `created_at`, `updated_at` in UTC); create them if missing.
 - Use the ORM, not raw SQL.
+- Use normal for loops instead of short-hands
 
 ## Django
 
