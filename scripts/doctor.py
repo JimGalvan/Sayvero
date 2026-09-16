@@ -10,6 +10,7 @@ that generated artifacts exist.
 from __future__ import annotations
 
 import importlib.metadata as md
+import json
 import os
 import sqlite3
 import sys
@@ -20,6 +21,8 @@ PYPROJECT = ROOT / "pyproject.toml"
 ENV_PATH = ROOT / ".env"
 ENV_EXAMPLE = ROOT / ".env.example"
 DB_PATH = ROOT / "sample" / "assistant" / "data" / "app.db"
+KERNEL_DIR = Path(sys.prefix) / "share" / "jupyter" / "kernels" / "ai-app-async"
+LAUNCHER = ROOT / "pw_kernel.py"
 
 OK, WARN, FAIL = "ok", "warn", "fail"
 ICONS = {OK: "[ok]  ", WARN: "[warn]", FAIL: "[FAIL]"}
@@ -182,6 +185,46 @@ def check_artifacts() -> None:
         record(FAIL, "Sample database", f"unreadable: {exc}")
 
 
+def check_notebooks() -> None:
+    """The notebook toolchain, including what PyCharm needs but uv omits."""
+    import importlib.util
+
+    # `notebook` is required by PyCharm's Jupyter server (jupyterlab is not
+    # enough) and `pip` by its package installer. A uv venv has neither
+    # unless the dev group is synced.
+    missing = [
+        name for name in ("ipykernel", "notebook", "pip")
+        if importlib.util.find_spec(name) is None
+    ]
+    if missing:
+        record(FAIL, "Notebook toolchain",
+               f"missing: {', '.join(missing)} - run `uv sync`")
+    else:
+        record(OK, "Notebook toolchain", "ipykernel, notebook, pip")
+
+    spec = KERNEL_DIR / "kernel.json"
+    if not spec.exists():
+        record(WARN, "Jupyter kernel",
+               "not registered - run `uv run python scripts/install_kernel.py`")
+        return
+
+    try:
+        argv = json.loads(spec.read_text(encoding="utf-8")).get("argv", [])
+    except (json.JSONDecodeError, OSError) as exc:
+        record(FAIL, "Jupyter kernel", f"spec unreadable: {exc}")
+        return
+
+    # The whole point of the custom kernel is that it launches via pw_kernel.py.
+    # A spec pointing anywhere else silently gives back a Selector loop.
+    if not any(Path(arg).name == LAUNCHER.name for arg in argv):
+        record(FAIL, "Jupyter kernel",
+               "registered but not via pw_kernel.py - re-run install_kernel.py")
+    elif not LAUNCHER.exists():
+        record(FAIL, "Jupyter kernel", f"launcher missing: {LAUNCHER}")
+    else:
+        record(OK, "Jupyter kernel", "ai-app-async -> pw_kernel.py")
+
+
 def main() -> int:
     print(f"\nai-app setup check\n{'-' * 58}")
 
@@ -189,6 +232,7 @@ def main() -> int:
     check_packages()
     check_env()
     check_artifacts()
+    check_notebooks()
 
     for status, label, detail in results:
         line = f"  {ICONS[status]} {label}"

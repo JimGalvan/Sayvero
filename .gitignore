@@ -37,8 +37,11 @@ ENV/
 
 # IDE
 .vscode/
-.idea/
 .cursor/
+# .idea: share the module's source roots, ignore per-user state.
+.idea/*
+!.idea/ai-app.iml
+!.idea/modules.xml
 pyrightconfig.json
 
 # OS

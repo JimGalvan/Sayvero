@@ -7,21 +7,27 @@ then replace.
 ## Quick start
 
 ```bash
-uv sync --extra dev
-cp .env.example .env          # then add your OPENAI_API_KEY
-uv run python scripts/init_db.py
-uv run python scripts/doctor.py
+uv sync
+uv run python scripts/setup.py
+```
+
+`setup.py` creates `.env`, builds the sample database, registers the Jupyter
+kernel, and runs the setup check. Add your `OPENAI_API_KEY` to `.env`, then:
+
+```bash
 uv run python scripts/dev.py
 ```
 
-`dev.py` starts the mock mail MCP server and the LangGraph dev server, then
-opens LangGraph Studio. Stop both with Ctrl-C.
+That starts the mock mail MCP server and the LangGraph dev server, then opens
+LangGraph Studio. Stop both with Ctrl-C.
+
+Re-run `scripts/setup.py` any time — every step is idempotent.
 
 ## Layout
 
 ```
 src/agent_core/      shared core: model setup and settings
-scripts/             init_db, doctor, dev launcher, install_kernel
+scripts/             setup, init_db, doctor, dev launcher, install_kernel
 notebooks/           async agent notebook
 sample/hello/        the smallest agent that runs
 sample/assistant/    the full reference app
@@ -104,7 +110,6 @@ uv run python scripts/dev.py --sandbox      # needs LANGSMITH_API_KEY
 ## Notebooks
 
 ```bash
-uv run python scripts/install_kernel.py
 uv run jupyter lab
 ```
 
@@ -122,6 +127,35 @@ subprocess, so running it confirms the loop is the right one.
 
 On the stock `python3` kernel the same cell raises `NotImplementedError`. That
 contrast is the quickest way to tell which kernel is actually attached.
+
+### Running from PyCharm
+
+PyCharm starts its own Jupyter server and needs the `notebook` package — not
+just `jupyterlab`. It also can't install it for you, because a uv-created venv
+has no `pip`. Both live in the `dev` dependency group, which **plain `uv sync`
+installs by default** (a PEP 735 group, not an extra — an extra would need
+`--extra dev` and get silently skipped).
+
+Point PyCharm at `.venv\Scripts\python.exe` as the project interpreter and
+pick the **ai-app (async)** kernel in the notebook's kernel selector. The
+kernelspec is installed under the venv's `share/jupyter/kernels/`, so a server
+launched from that interpreter discovers it the same way the CLI does:
+
+```bash
+uv run jupyter kernelspec list
+```
+
+If PyCharm attaches the stock `python3` kernel instead, the async tool in cell 1
+will raise `NotImplementedError` when called. To check which loop you got
+without running the agent:
+
+```python
+import asyncio; print(type(asyncio.get_event_loop_policy()).__name__)
+```
+
+`_ProactorPolicy` is the right one. `WindowsSelectorEventLoopPolicy` means the
+wrong kernel is attached — switch kernels, or run `uv run jupyter lab` yourself
+and have PyCharm connect to that server by URL.
 
 ## Tests
 
@@ -146,6 +180,8 @@ and that the database is built.
 | Symptom | Fix |
 |---|---|
 | `langgraph` not found | `uv sync`, or prefix with `uv run` |
+| PyCharm can't start Jupyter | `uv sync` — it needs `notebook` and `pip`, both in the `dev` group |
+| `No module named 'src'` | An IDE auto-import added a `src.` prefix. Use `agent_core...`; `uv run pytest` catches it |
 | Inbox features missing | Mail server didn't start — run `uv run python sample/assistant/mcp/server.py` to see the error |
 | Port already in use | Change `MCP_MAIL_PORT` / `LANGGRAPH_PORT` in `.env` |
 | Sandbox agent won't run | Set `LANGSMITH_API_KEY` |
