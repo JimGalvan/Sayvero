@@ -4,9 +4,9 @@ from collections import deque
 
 import httpx
 from httpx_sse import aconnect_sse
-from langchain.agents import create_agent
 
-from agent_core.llm import model
+from agents.data_processor.agent import data_processor_agent
+from agents.stream_analyzer.agent import stream_analyzer_agent
 from sayvero.constants import (
     BEE_CONNECT_TIMEOUT_SECONDS,
     BEE_STREAM_URL,
@@ -19,11 +19,7 @@ from sayvero.constants import (
 )
 from sayvero.database import SessionLocal, create_tables
 from sayvero.models import AnalysisResult, FindingEntity, NewUtterance, utc_now
-from sayvero.prompts import DATA_PROCESSOR_SYS_PROMPT, STREAM_ANALYZER_SYS_PROMPT
 
-stream_analyzer_agent = create_agent(model=model, system_prompt=STREAM_ANALYZER_SYS_PROMPT)
-data_processor_agent = create_agent(model=model, system_prompt=DATA_PROCESSOR_SYS_PROMPT,
-                                    response_format=AnalysisResult)
 utterance_incoming_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 utterance_processing_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 analysis_result_queue: asyncio.Queue[tuple[NewUtterance, AnalysisResult]] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
