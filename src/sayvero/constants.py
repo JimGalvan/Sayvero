@@ -1,0 +1,22 @@
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = PROJECT_ROOT / "data"
+DATABASE_URL = f"sqlite+aiosqlite:///{(DATA_DIR / 'app.db').as_posix()}"
+TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
+CATEGORY_MAX_LENGTH = 100
+IMPORTANCE_MAX_LENGTH = 10
+BEE_STREAM_URL = "http://127.0.0.1:8787/v1/stream"
+BEE_CONNECT_TIMEOUT_SECONDS = 10.0
+NEW_UTTERANCE_EVENT = "new-utterance"
+QUEUE_MAX_SIZE = 100
+MAX_SEEN_UTTERANCES = 100
+KEEP_DECISION = "KEEP"
+MOCK_INTERVAL_SECONDS = 2.0
+MOCK_UTTERANCES = [
+    "Yesterday I go to the store to buy some milk.",
+    "She don't like drinking coffee in the morning.",
+    "Can you explain me how this works?",
+    "I had a great conversation with my friend yesterday.",
+    "Okay.",
+]

@@ -30,9 +30,7 @@ layer boundaries, and naming rules, and it is authoritative on all three.
 - One sentence or less per message.
 - No author/attribution lines.
 - Commit in small batches.
+- Ask before commiting
 
 ## Stack
-
-- Fullstack web: Django backend; HTML/CSS/JS with Alpine.js, Tailwind, django-htmx.
-- Desktop: PySide.
-- Standalone Servers: FastAPI with SQLAlchemy.
+- Full-stack web: FastAPI and SQLAlchemy backend; Jinja2 templates, HTML/CSS/JavaScript, Alpine.js, Tailwind CSS, and HTMX.

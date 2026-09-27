@@ -1,0 +1,16 @@
+<article class="bg-white rounded-2xl border border-line p-4 flex gap-3.5">
+  <div class="w-12 h-13 shrink-0 rounded-xl bg-ink text-white flex flex-col items-center justify-center">
+    <span class="font-serif text-[22px] font-semibold leading-none">{{ pattern.frequency }}</span>
+    <span class="text-[10px] font-semibold uppercase tracking-wider opacity-85 mt-1">{{ "time" if pattern.frequency == 1 else "times" }}</span>
+  </div>
+  <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+    <span class="self-start px-2 py-0.5 rounded-md bg-chip text-xs font-semibold text-chip-ink">{{ pattern.category }}</span>
+    <p class="text-base leading-snug text-mistake line-through decoration-1">{{ pattern.pattern }}</p>
+    <p class="text-[17px] leading-snug font-bold text-accent">&rarr; {{ pattern.pattern_alternative }}</p>
+    <div class="mt-1.5 pt-3 border-t border-dashed border-line flex flex-col gap-1.5">
+      <p class="text-sm leading-relaxed text-body">&ldquo;{{ pattern.utterance }}&rdquo;</p>
+      <p class="text-sm leading-relaxed font-semibold text-accent">Try: &ldquo;{{ pattern.utterance_alternative }}&rdquo;</p>
+    </div>
+    <p class="text-xs text-muted mt-1">Last: {{ pattern.spoken_at | spoken_at }}</p>
+  </div>
+</article>
