@@ -22,89 +22,6 @@ wheels = [
 ]
 
 [[package]]
-name = "ai-app"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "aiosqlite" },
-    { name = "deepagents", version = "0.7.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "deepagents", version = "0.7.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "deepagents-code", version = "0.1.57", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "deepagents-code", version = "0.1.69", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "httpx-sse" },
-    { name = "jinja2" },
-    { name = "langchain" },
-    { name = "langchain-anthropic" },
-    { name = "langchain-core" },
-    { name = "langchain-mcp-adapters" },
-    { name = "langchain-openai" },
-    { name = "langchain-quickjs" },
-    { name = "langgraph" },
-    { name = "langgraph-cli", extra = ["inmem"] },
-    { name = "langsmith" },
-    { name = "markdown" },
-    { name = "matplotlib" },
-    { name = "nh3" },
-    { name = "python-dotenv" },
-    { name = "sqlalchemy" },
-    { name = "sse-starlette" },
-    { name = "tavily-python" },
-    { name = "uvicorn" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "ipykernel" },
-    { name = "jupyterlab" },
-    { name = "notebook" },
-    { name = "pip" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aiosqlite", specifier = ">=0.22.1" },
-    { name = "deepagents", specifier = ">=0.7.0,<0.8" },
-    { name = "deepagents-code" },
-    { name = "fastapi", specifier = ">=0.141.1" },
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "httpx-sse", specifier = ">=0.4.3" },
-    { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "langchain", specifier = ">=1.0.0,<2.0" },
-    { name = "langchain-anthropic" },
-    { name = "langchain-core", specifier = ">=1.3.3,<2.0" },
-    { name = "langchain-mcp-adapters" },
-    { name = "langchain-openai" },
-    { name = "langchain-quickjs" },
-    { name = "langgraph", specifier = ">=1.0.0,<2.0" },
-    { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.4.0" },
-    { name = "langsmith", extras = ["sandbox"] },
-    { name = "markdown" },
-    { name = "matplotlib", specifier = ">=3.11.0" },
-    { name = "nh3" },
-    { name = "python-dotenv" },
-    { name = "sqlalchemy", specifier = ">=2.0.54" },
-    { name = "sse-starlette", specifier = ">=3.3.4" },
-    { name = "tavily-python" },
-    { name = "uvicorn", specifier = ">=0.53.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "ipykernel", specifier = ">=6.29" },
-    { name = "jupyterlab", specifier = ">=4.2" },
-    { name = "notebook", specifier = ">=7.2" },
-    { name = "pip" },
-    { name = "pytest", specifier = ">=8.0" },
-    { name = "pytest-asyncio", specifier = ">=0.24" },
-    { name = "ruff", specifier = ">=0.15.17" },
-]
-
-[[package]]
 name = "aiosqlite"
 version = "0.22.1"
 source = { registry = "https://pypi.org/simple" }
@@ -4076,6 +3993,89 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/5f/ea/7f9b938a63ece4bec677ad7f9f7fa02df3383db1949ed93a382441c09a87/ruff-0.16.7-py3-none-win32.whl", hash = "sha256:2ea3470fcebcbc5df2fb0c6f3b90333fa9084c534e0111c038fa4a6ab9f1c4b7", size = 10059082, upload-time = "2026-09-10T18:03:59.632Z" },
     { url = "https://files.pythonhosted.org/packages/39/11/480a6973a927aa653e1cead6a6416008640e03a99d05b34c0434b8c6c366/ruff-0.16.7-py3-none-win_amd64.whl", hash = "sha256:7ac26aca826e9e21d0f1cb25b54ac660760a9fdd094d3e4df9848232be98cfc6", size = 10593368, upload-time = "2026-09-10T18:04:01.999Z" },
     { url = "https://files.pythonhosted.org/packages/8b/4b/51327018d056f0dad2c2238f26d1fb0f53707a9d91b75dea6d1b3039f136/ruff-0.16.7-py3-none-win_arm64.whl", hash = "sha256:aab7f39e2c9df6c596216070f98eef1207b94f8516cca20c808826974971855b", size = 10412401, upload-time = "2026-09-10T18:04:04.098Z" },
+]
+
+[[package]]
+name = "sayvero"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "aiosqlite" },
+    { name = "deepagents", version = "0.7.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "deepagents", version = "0.7.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "deepagents-code", version = "0.1.57", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "deepagents-code", version = "0.1.69", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "httpx-sse" },
+    { name = "jinja2" },
+    { name = "langchain" },
+    { name = "langchain-anthropic" },
+    { name = "langchain-core" },
+    { name = "langchain-mcp-adapters" },
+    { name = "langchain-openai" },
+    { name = "langchain-quickjs" },
+    { name = "langgraph" },
+    { name = "langgraph-cli", extra = ["inmem"] },
+    { name = "langsmith" },
+    { name = "markdown" },
+    { name = "matplotlib" },
+    { name = "nh3" },
+    { name = "python-dotenv" },
+    { name = "sqlalchemy" },
+    { name = "sse-starlette" },
+    { name = "tavily-python" },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ipykernel" },
+    { name = "jupyterlab" },
+    { name = "notebook" },
+    { name = "pip" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = ">=0.22.1" },
+    { name = "deepagents", specifier = ">=0.7.0,<0.8" },
+    { name = "deepagents-code" },
+    { name = "fastapi", specifier = ">=0.141.1" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "httpx-sse", specifier = ">=0.4.3" },
+    { name = "jinja2", specifier = ">=3.1.6" },
+    { name = "langchain", specifier = ">=1.0.0,<2.0" },
+    { name = "langchain-anthropic" },
+    { name = "langchain-core", specifier = ">=1.3.3,<2.0" },
+    { name = "langchain-mcp-adapters" },
+    { name = "langchain-openai" },
+    { name = "langchain-quickjs" },
+    { name = "langgraph", specifier = ">=1.0.0,<2.0" },
+    { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.4.0" },
+    { name = "langsmith", extras = ["sandbox"] },
+    { name = "markdown" },
+    { name = "matplotlib", specifier = ">=3.11.0" },
+    { name = "nh3" },
+    { name = "python-dotenv" },
+    { name = "sqlalchemy", specifier = ">=2.0.54" },
+    { name = "sse-starlette", specifier = ">=3.3.4" },
+    { name = "tavily-python" },
+    { name = "uvicorn", specifier = ">=0.53.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ipykernel", specifier = ">=6.29" },
+    { name = "jupyterlab", specifier = ">=4.2" },
+    { name = "notebook", specifier = ">=7.2" },
+    { name = "pip" },
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "pytest-asyncio", specifier = ">=0.24" },
+    { name = "ruff", specifier = ">=0.15.17" },
 ]
 
 [[package]]

@@ -1,0 +1,7 @@
+<section id="pattern-list" class="flex flex-col gap-2.5">
+  {% for pattern in patterns %}
+    {% include "components/pattern_card.html" %}
+  {% else %}
+    <p class="text-muted text-sm">No patterns this week yet.</p>
+  {% endfor %}
+</section>

@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai-app"
+name = "sayvero"
 version = "0.1.0"
-description = "A template for building deep agents on the LangChain stack."
+description = "A real-time American English coach that turns spoken conversations into recurring patterns to practice."
 requires-python = ">=3.11,<3.15"
 
 dependencies = [

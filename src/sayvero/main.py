@@ -5,23 +5,20 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from sayvero.utterance_pipeline import listen_for_new_utterances
-from sayvero.constants import TEMPLATES_DIR
+from sayvero.constants import FINDING_ORGANIZER_INTERVAL_SECONDS, TEMPLATES_DIR
 from sayvero.database import SessionLocal, create_tables
+from sayvero.finding_organizer import run_finding_organizer_agent
 from sayvero.models import PatternSort
 from sayvero.pattern_service import PatternService
 from sayvero.time_utils import TimeUtils
+from sayvero.utterance_pipeline import run_utterance_pipeline
 
 run_agent_event = asyncio.Event()
 
 
-async def run_finding_organizer_agent():
-    pass
-
-
 async def agent_scheduler():
     while True:
-        await asyncio.sleep(600)
+        await asyncio.sleep(FINDING_ORGANIZER_INTERVAL_SECONDS)
         run_agent_event.set()
 
 
@@ -35,10 +32,10 @@ async def agent_worker():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await create_tables()
-    listen_for_utterances_task = asyncio.create_task(listen_for_new_utterances())
+    utterance_pipeline_task = asyncio.create_task(run_utterance_pipeline())
     agent_scheduler_task = asyncio.create_task(agent_scheduler())
     agent_worker_task = asyncio.create_task(agent_worker())
-    tasks = [agent_scheduler_task, agent_worker_task, listen_for_utterances_task]
+    tasks = [agent_scheduler_task, agent_worker_task, utterance_pipeline_task]
 
     yield
     for task in tasks:

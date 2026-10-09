@@ -1,4 +1,4 @@
-# ai-app
+# Sayvero
 
 A template for building deep agents on the LangChain stack (`deepagents`,
 LangGraph, LangChain), with a sample app to read and then replace.
@@ -76,7 +76,7 @@ uv run jupyter lab
 ```
 
 Open [notebooks/agent.ipynb](notebooks/agent.ipynb) and select the
-**ai-app (async)** kernel. It launches via [pw_kernel.py](pw_kernel.py) so
+**sayvero (async)** kernel. It launches via [pw_kernel.py](pw_kernel.py) so
 top-level `await` can spawn subprocesses on Windows; the stock `python3` kernel
 raises `NotImplementedError` instead. To check which one you got:
 

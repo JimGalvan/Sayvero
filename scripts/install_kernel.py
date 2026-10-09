@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "pw_kernel.py"
 
-KERNEL_NAME = "ai-app-async"
-DISPLAY_NAME = "ai-app (async)"
+KERNEL_NAME = "sayvero-async"
+DISPLAY_NAME = "sayvero (async)"
 
 DEST = Path(sys.prefix) / "share" / "jupyter" / "kernels" / KERNEL_NAME
 

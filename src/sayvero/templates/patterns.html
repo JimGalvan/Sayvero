@@ -6,13 +6,10 @@
     <p class="text-[13px] font-medium text-muted tracking-wide">This week</p>
     <h1 class="font-serif text-3xl font-semibold leading-tight tracking-tight">Your patterns</h1>
   </div>
-  {% include "components/sort_chips.html" %}
+  <div class="flex items-center justify-between gap-2">
+    {% include "components/sort_chips.html" %}
+    {% include "components/refresh_button.html" %}
+  </div>
 </header>
-<section class="flex flex-col gap-2.5">
-  {% for pattern in patterns %}
-    {% include "components/pattern_card.html" %}
-  {% else %}
-    <p class="text-muted text-sm">No patterns this week yet.</p>
-  {% endfor %}
-</section>
+{% include "components/pattern_list.html" %}
 {% endblock %}

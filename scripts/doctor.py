@@ -21,7 +21,7 @@ PYPROJECT = ROOT / "pyproject.toml"
 ENV_PATH = ROOT / ".env"
 ENV_EXAMPLE = ROOT / ".env.example"
 DB_PATH = ROOT / "sample" / "assistant" / "data" / "app.db"
-KERNEL_DIR = Path(sys.prefix) / "share" / "jupyter" / "kernels" / "ai-app-async"
+KERNEL_DIR = Path(sys.prefix) / "share" / "jupyter" / "kernels" / "sayvero-async"
 LAUNCHER = ROOT / "pw_kernel.py"
 
 OK, WARN, FAIL = "ok", "warn", "fail"
@@ -222,11 +222,11 @@ def check_notebooks() -> None:
     elif not LAUNCHER.exists():
         record(FAIL, "Jupyter kernel", f"launcher missing: {LAUNCHER}")
     else:
-        record(OK, "Jupyter kernel", "ai-app-async -> pw_kernel.py")
+        record(OK, "Jupyter kernel", "sayvero-async -> pw_kernel.py")
 
 
 def main() -> int:
-    print(f"\nai-app setup check\n{'-' * 58}")
+    print(f"\nsayvero setup check\n{'-' * 58}")
 
     check_python()
     check_packages()

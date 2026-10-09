@@ -40,7 +40,7 @@ ENV/
 .cursor/
 # .idea: share the module's source roots, ignore per-user state.
 .idea/*
-!.idea/ai-app.iml
+!.idea/sayvero.iml
 !.idea/modules.xml
 pyrightconfig.json
 

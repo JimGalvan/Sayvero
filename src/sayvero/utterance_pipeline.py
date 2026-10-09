@@ -109,7 +109,7 @@ async def run_save_findings():
         analysis_result_queue.task_done()
 
 
-async def run_agent(use_mock_data: bool = False):
+async def run_utterance_pipeline(use_mock_data: bool = False):
     await create_tables()
     async with asyncio.TaskGroup() as tasks:
         workers = [

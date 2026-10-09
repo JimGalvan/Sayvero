@@ -43,7 +43,7 @@ def run(label: str, script: str) -> int:
 
 
 def main() -> int:
-    print("Setting up ai-app", flush=True)
+    print("Setting up sayvero", flush=True)
 
     ensure_env()
 
