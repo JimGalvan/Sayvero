@@ -6,10 +6,11 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from sayvero.constants import FINDING_ORGANIZER_INTERVAL_SECONDS, TEMPLATES_DIR
-from sayvero.database import SessionLocal, create_tables
+from sayvero.controller import pattern_controller
+from sayvero.controller.pattern_controller import pattern_service
+from sayvero.database import create_tables
 from sayvero.finding_organizer import run_finding_organizer_agent
 from sayvero.models import PatternSort
-from sayvero.pattern_service import PatternService
 from sayvero.time_utils import TimeUtils
 from sayvero.utterance_pipeline import run_utterance_pipeline
 
@@ -45,9 +46,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(pattern_controller.router)
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 templates.env.filters["spoken_at"] = TimeUtils.format_spoken_at
-pattern_service = PatternService(SessionLocal)
 
 
 @app.get("/patterns", response_class=HTMLResponse)
