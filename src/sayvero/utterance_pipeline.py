@@ -68,7 +68,7 @@ def is_new_utterance(utterance: NewUtterance) -> bool:
     return True
 
 
-async def run_analyzer():
+async def run_filter_agent():
     while True:
         utterance: NewUtterance = await utterance_incoming_queue.get()
         if is_new_utterance(utterance):
@@ -80,11 +80,11 @@ async def run_analyzer():
         utterance_incoming_queue.task_done()
 
 
-async def run_data_processor():
+async def run_english_coach_agent():
     while True:
         utterance = await utterance_processing_queue.get()
         response = await data_processor_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
-        analysis = response["structured_response"]
+        analysis: AnalysisResult = response["structured_response"]
         print(analysis.findings)
         await analysis_result_queue.put((utterance, analysis))
         utterance_processing_queue.task_done()
@@ -92,9 +92,9 @@ async def run_data_processor():
 
 async def run_save_findings():
     while True:
-        utterance, analysis = await analysis_result_queue.get()
+        utterance, analysis_result = await analysis_result_queue.get()
         async with SessionLocal() as session:
-            for finding in analysis.findings:
+            for finding in analysis_result.findings:
                 session.add(FindingEntity(
                     original=finding.original,
                     category=finding.category,
@@ -113,8 +113,8 @@ async def run_agent(use_mock_data: bool = False):
     await create_tables()
     async with asyncio.TaskGroup() as tasks:
         workers = [
-            tasks.create_task(run_analyzer()),
-            tasks.create_task(run_data_processor()),
+            tasks.create_task(run_filter_agent()),
+            tasks.create_task(run_english_coach_agent()),
             tasks.create_task(run_save_findings()),
         ]
         await (generate_mock_utterances() if use_mock_data else listen_for_new_utterances())

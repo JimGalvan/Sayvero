@@ -1,9 +1,12 @@
+import string
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 DATABASE_URL = f"sqlite+aiosqlite:///{(DATA_DIR / 'app.db').as_posix()}"
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
+ID_LENGTH = 12
+ID_ALPHABET = string.ascii_letters + string.digits
 CATEGORY_MAX_LENGTH = 100
 IMPORTANCE_MAX_LENGTH = 10
 BEE_STREAM_URL = "http://127.0.0.1:8787/v1/stream"

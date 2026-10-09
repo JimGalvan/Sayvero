@@ -37,7 +37,7 @@ If your explanation for a finding would say a word is missing, incomplete, garbl
 For each valid finding, provide:
 * original: the exact text that triggered the finding
 * category: a short description of the language issue
-* alternatives: one or two natural conversational American English alternatives
+* alternatives: one natural conversational American English alternatives
 * explanation: short and reusable-pattern-focused — what the learner can apply going forward, not just what was wrong here
 * importance: high
 * utterance_alternative: the whole utterance rewritten the way a native speaker would naturally say it, with this finding fixed

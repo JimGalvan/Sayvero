@@ -1,4 +1,3 @@
-import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -10,7 +9,8 @@ from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import DateTime, TypeDecorator
 
-from sayvero.constants import CATEGORY_MAX_LENGTH, IMPORTANCE_MAX_LENGTH
+from sayvero.constants import CATEGORY_MAX_LENGTH, ID_LENGTH, IMPORTANCE_MAX_LENGTH
+from sayvero.id_utils import IdUtils
 
 utc_now = partial(datetime.now, UTC)
 
@@ -30,7 +30,7 @@ class UTCDateTime(TypeDecorator):
 
 
 class Base(DeclarativeBase):
-    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    id: Mapped[str] = mapped_column(String(ID_LENGTH), primary_key=True, default=IdUtils.generate_id)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now)
 
@@ -52,7 +52,7 @@ class FindingEntity(Base):
     utterance: Mapped[str] = mapped_column(Text)
     utterance_alternative: Mapped[str] = mapped_column(Text)
     spoken_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
-    pattern_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("patterns.id"), index=True)
+    pattern_id: Mapped[str | None] = mapped_column(String(ID_LENGTH), ForeignKey("patterns.id"), index=True)
     pattern: Mapped[PatternEntity | None] = relationship(back_populates="findings")
 
 
@@ -105,7 +105,7 @@ class PatternSort(StrEnum):
 
 
 class PatternDto(BaseModel):
-    id: uuid.UUID
+    id: str
     frequency: int
     pattern: str
     pattern_alternative: str
