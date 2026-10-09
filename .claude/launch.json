@@ -6,6 +6,12 @@
       "runtimeExecutable": "C:/git/Sayvero/.venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "uvicorn", "sayvero.main:app", "--reload", "--port", "8000"],
       "port": 8000
+    },
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/git/Sayvero/mobile/node_modules/expo/bin/cli", "start", "C:/git/Sayvero/mobile", "--web", "--port", "8081"],
+      "port": 8081
     }
   ]
 }

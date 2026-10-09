@@ -7,6 +7,7 @@ DATABASE_URL = f"sqlite+aiosqlite:///{(DATA_DIR / 'app.db').as_posix()}"
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 API_V1_PREFIX = "/api/v1"
 PATTERNS_API_PREFIX = f"{API_V1_PREFIX}/patterns"
+CORS_ALLOWED_ORIGINS = ["http://localhost:8081"]
 ID_LENGTH = 12
 ID_ALPHABET = string.ascii_letters + string.digits
 CATEGORY_MAX_LENGTH = 100

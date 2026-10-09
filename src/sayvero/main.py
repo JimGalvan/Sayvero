@@ -2,10 +2,15 @@ import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from sayvero.constants import FINDING_ORGANIZER_INTERVAL_SECONDS, TEMPLATES_DIR
+from sayvero.constants import (
+    CORS_ALLOWED_ORIGINS,
+    FINDING_ORGANIZER_INTERVAL_SECONDS,
+    TEMPLATES_DIR,
+)
 from sayvero.controller import pattern_controller
 from sayvero.controller.pattern_controller import pattern_service
 from sayvero.database import create_tables
@@ -46,6 +51,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ALLOWED_ORIGINS, allow_methods=["GET"])
 app.include_router(pattern_controller.router)
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 templates.env.filters["spoken_at"] = TimeUtils.format_spoken_at
