@@ -61,13 +61,5 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
-# LangGraph dev server state
-.langgraph_api/
-
-# Generated at runtime — rebuilt by scripts/init_db.py
+# Generated at runtime by the backend
 data/*.db
-sample/assistant/data/*.db
-sample/assistant/mcp/mail_store.json
-sample/assistant/outputs/*
-!sample/assistant/outputs/.gitkeep
-sample/assistant/research/

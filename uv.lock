@@ -4016,7 +4016,6 @@ dependencies = [
     { name = "langchain-openai" },
     { name = "langchain-quickjs" },
     { name = "langgraph" },
-    { name = "langgraph-cli", extra = ["inmem"] },
     { name = "langsmith" },
     { name = "markdown" },
     { name = "matplotlib" },
@@ -4024,7 +4023,6 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "sqlalchemy" },
     { name = "sse-starlette" },
-    { name = "tavily-python" },
     { name = "uvicorn" },
 ]
 
@@ -4055,7 +4053,6 @@ requires-dist = [
     { name = "langchain-openai" },
     { name = "langchain-quickjs" },
     { name = "langgraph", specifier = ">=1.0.0,<2.0" },
-    { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.4.0" },
     { name = "langsmith", extras = ["sandbox"] },
     { name = "markdown" },
     { name = "matplotlib", specifier = ">=3.11.0" },
@@ -4063,7 +4060,6 @@ requires-dist = [
     { name = "python-dotenv" },
     { name = "sqlalchemy", specifier = ">=2.0.54" },
     { name = "sse-starlette", specifier = ">=3.3.4" },
-    { name = "tavily-python" },
     { name = "uvicorn", specifier = ">=0.53.0" },
 ]
 

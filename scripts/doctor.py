@@ -12,7 +12,6 @@ from __future__ import annotations
 import importlib.metadata as md
 import json
 import os
-import sqlite3
 import sys
 from pathlib import Path
 
@@ -20,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = ROOT / "pyproject.toml"
 ENV_PATH = ROOT / ".env"
 ENV_EXAMPLE = ROOT / ".env.example"
-DB_PATH = ROOT / "sample" / "assistant" / "data" / "app.db"
 KERNEL_DIR = Path(sys.prefix) / "share" / "jupyter" / "kernels" / "sayvero-async"
 LAUNCHER = ROOT / "pw_kernel.py"
 
@@ -28,14 +26,12 @@ OK, WARN, FAIL = "ok", "warn", "fail"
 ICONS = {OK: "[ok]  ", WARN: "[warn]", FAIL: "[FAIL]"}
 
 # Keys that are genuinely optional — absent means a feature is off, not broken.
-OPTIONAL_KEYS = {"TAVILY_API_KEY", "LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT",
+OPTIONAL_KEYS = {"LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT",
                  "ANTHROPIC_API_KEY", "OPENAI_API_KEY"}
 
 # Distribution name -> module to import, where the two differ.
 IMPORT_NAMES = {
     "python-dotenv": "dotenv",
-    "tavily-python": "tavily",
-    "langgraph-cli": "langgraph_cli",
     "langchain-mcp-adapters": "langchain_mcp_adapters",
     "langchain-quickjs": "langchain_quickjs",
     "deepagents-code": "deepagents_code",
@@ -158,31 +154,10 @@ def check_env() -> None:
     elif needed:
         record(OK, f"MODEL={model}", f"{needed} is set")
 
-    for key, feature in (("TAVILY_API_KEY", "web search"),
-                         ("LANGSMITH_API_KEY", "tracing and the sandboxed agent")):
-        if not actual.get(key):
-            record(WARN, key, f"not set - {feature} disabled")
-        else:
-            record(OK, key, "set")
-
-
-def check_artifacts() -> None:
-    if not DB_PATH.exists():
-        record(WARN, "Sample database",
-               "not built - run `uv run python scripts/init_db.py`")
-        return
-    try:
-        conn = sqlite3.connect(f"file:{DB_PATH.as_posix()}?mode=ro", uri=True)
-        try:
-            tables = conn.execute(
-                "SELECT count(*) FROM sqlite_master WHERE type='table' "
-                "AND name NOT LIKE 'sqlite_%'"
-            ).fetchone()[0]
-        finally:
-            conn.close()
-        record(OK, "Sample database", f"{tables} tables")
-    except sqlite3.Error as exc:
-        record(FAIL, "Sample database", f"unreadable: {exc}")
+    if not actual.get("LANGSMITH_API_KEY"):
+        record(WARN, "LANGSMITH_API_KEY", "not set - tracing disabled")
+    else:
+        record(OK, "LANGSMITH_API_KEY", "set")
 
 
 def check_notebooks() -> None:
@@ -231,7 +206,6 @@ def main() -> int:
     check_python()
     check_packages()
     check_env()
-    check_artifacts()
     check_notebooks()
 
     for status, label, detail in results:

@@ -1,7 +1,7 @@
 """Prepare a fresh clone for use.
 
-Everything a new checkout needs after `uv sync`, in order: the .env file, the
-sample database, and the Jupyter kernel. Safe to re-run — each step is
+Everything a new checkout needs after `uv sync`, in order: the .env file and
+the Jupyter kernel. Safe to re-run — each step is
 idempotent and says what it did.
 
     uv sync
@@ -47,18 +47,17 @@ def main() -> int:
 
     ensure_env()
 
-    for label, script in (("sample database", "init_db.py"),
-                          ("jupyter kernel", "install_kernel.py")):
-        if code := run(label, script):
-            print(f"\n{script} failed (exit {code}).", file=sys.stderr)
-            return code
+    if code := run("jupyter kernel", "install_kernel.py"):
+        print(f"\ninstall_kernel.py failed (exit {code}).", file=sys.stderr)
+        return code
 
     step("setup check")
     sys.stdout.flush()
     doctor = subprocess.run([sys.executable, str(SCRIPTS / "doctor.py")])
 
     print("\nNext:")
-    print("  uv run python scripts/dev.py     start the sample assistant")
+    print("  bee proxy --port 8787            stream your Bee conversations")
+    print("  uv run uvicorn sayvero.main:app  start the backend")
     print("  uv run jupyter lab               open the notebook")
     # doctor exits non-zero for a missing API key, which is expected on a fresh
     # clone -- report setup as successful regardless.
