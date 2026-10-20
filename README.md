@@ -4,10 +4,6 @@ An American English coach for your real conversations. Sayvero listens to what
 you say through your Bee wearable, catches the mistakes you keep repeating, and
 shows them back to you as a short weekly list of patterns to practice.
 
-Language apps teach you from scripted lessons. Sayvero starts from how you
-actually talk at work, at home, and with friends, so what you practice is
-what you really get wrong.
-
 ## How it works
 
 ```
@@ -18,104 +14,104 @@ Bee wearable ──> bee proxy (Bee CLI) ──SSE──> FastAPI backend ──
                                              SQLite
 ```
 
-1. **Live transcript.** The backend subscribes to `new-utterance` events from
-   the Bee CLI's local proxy (`/v1/stream`) while you talk.
-2. **Filter agent.** Drops chunks with nothing to analyze, like
-   "okay", filler, or transcription noise.
-3. **Coach agent.** Reads each kept utterance as spoken English, not written
-   text, and returns only clear, high-confidence learner mistakes, each with a
-   natural alternative and a rewrite of the whole sentence.
-4. **Organizer agent.** Every 10 seconds it groups new findings into patterns,
-   so "make groceries", "made groceries" and "making groceries" all count
-   toward one habit: *make groceries → go grocery shopping*.
-5. **App.** The Expo app lists this week's patterns, sorted by how often they
-   happen or how recently, each with the last real sentence you said and how a
-   native speaker would say it.
+- The backend streams your live utterances from the Bee CLI proxy.
+- A filter agent drops small talk and noise, and a coach agent flags clear
+  learner mistakes with a natural alternative.
+- An organizer agent groups those findings into recurring patterns, which the
+  app shows by frequency or recency.
 
-The agent code is in [src/agents](src/agents), the pipeline in
-[src/sayvero/utterance_pipeline.py](src/sayvero/utterance_pipeline.py), and the
-app in [mobile](mobile).
+## Prerequisites
 
-## Requirements
+**Bee**
 
-- A Bee device paired to your account
-- Python 3.11+ and [uv](https://docs.astral.sh/uv/)
-- Node.js 20+
-- An OpenAI API key (or any provider LangChain's `init_chat_model` supports)
+- A Bee device paired with the Bee app on your phone, with recording on
+- The Bee account you use in that app (you'll log in to the CLI with it)
 
-## Run it
+**Laptop** (Windows, macOS or Linux)
 
-**1. Bee CLI**
+- [Node.js](https://nodejs.org/) 20 or newer
+- Python 3.11 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- An [OpenAI API key](https://platform.openai.com/api-keys)
+- Chrome or Edge, to view the app in mobile mode
+
+The laptop only needs internet access. Bee records on the device and the CLI
+pulls your live transcript from Bee's servers, so the Bee doesn't have to be
+near the laptop.
+
+## Setup
+
+Run each step in its own terminal from the project root.
+
+**1. Connect the Bee CLI**
 
 ```bash
 npm install -g @beeai/cli
 bee login
+bee ping
+```
+
+To check that your conversations are coming through, run
+`bee stream --types new-utterance` and say something with the Bee on. Stop it
+with `Ctrl+C`, then start the proxy and leave it running:
+
+```bash
 bee proxy --port 8787
 ```
 
-Leave the proxy running. The backend reads the live stream from
-`http://127.0.0.1:8787/v1/stream`.
-
-**2. Backend**
+**2. Start the backend**
 
 ```bash
 uv sync
-uv run python scripts/setup.py
+cp .env.example .env
 ```
 
-This creates `.env` from `.env.example`. Add your `OPENAI_API_KEY` to it, then:
+Put your OpenAI key in `.env`, then:
 
 ```bash
 uv run uvicorn sayvero.main:app --port 8000
 ```
 
-The backend starts listening to Bee straight away. Talk with the Bee on and
-you'll see each utterance, the filter decision, and any findings in the
-console.
+Talk with the Bee on. The console shows each utterance, whether it was kept,
+and any findings.
 
-**3. App**
+**3. Open the app**
 
 ```bash
 cd mobile
 npm install
 cp .env.example .env
-npx expo start
+npx expo start --web --port 8081
 ```
 
-Press `w` for the web preview, or scan the QR code with Expo Go. On a phone,
-set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your computer's LAN address (for
-example `http://192.168.1.20:8000`) and start the backend with
-`--host 0.0.0.0`.
-
-The backend also serves a simple web version of the same screen at
-`http://localhost:8000/patterns`.
+The app opens at `http://localhost:8081`. For a phone-sized view, open the
+browser's developer tools (`F12`), turn on the device toolbar
+(`Ctrl+Shift+M`, or `Cmd+Shift+M` on a Mac), and pick a phone such as iPhone
+14 Pro. Patterns appear after the organizer runs, about every 10 seconds; tap
+refresh to load them.
 
 ## Trying it without a Bee
 
-`uv run python scripts/seed_patterns.py` fills the database with sample
-patterns so you can look at the app without recording anything.
+```bash
+uv run python scripts/seed_patterns.py
+```
+
+This fills the database with sample patterns so you can look at the app
+without recording anything.
 
 ## Configuration
 
-All in `.env`.
+`.env` holds two values:
 
 | Variable | |
 |---|---|
-| `MODEL` | model for the agents, e.g. `openai:gpt-4.1` |
-| `STRONG_MODEL` | defaults to `MODEL` |
-| `OPENAI_API_KEY` | required for the default provider |
-| `LANGSMITH_API_KEY` | optional, for tracing |
-
-Switching provider is an env change: `MODEL=anthropic:claude-sonnet-4-6` with
-`ANTHROPIC_API_KEY` set.
+| `MODEL` | model for the agents, `openai:gpt-4.1` by default |
+| `OPENAI_API_KEY` | your OpenAI key |
 
 ## Tests
 
 ```bash
 uv run pytest
 ```
-
-`uv run python scripts/doctor.py` checks your setup if something doesn't start.
 
 ## License
 
