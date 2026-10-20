@@ -1,5 +1,4 @@
 import asyncio
-import uuid
 from collections import deque
 
 import httpx
@@ -12,38 +11,17 @@ from sayvero.constants import (
     BEE_STREAM_URL,
     KEEP_DECISION,
     MAX_SEEN_UTTERANCES,
-    MOCK_INTERVAL_SECONDS,
-    MOCK_UTTERANCES,
     NEW_UTTERANCE_EVENT,
     QUEUE_MAX_SIZE,
 )
-from sayvero.database import SessionLocal, create_tables
-from sayvero.models import AnalysisResult, FindingEntity, NewUtterance, utc_now
+from sayvero.database import SessionLocal
+from sayvero.models import AnalysisResult, FindingEntity, NewUtterance
 
 utterance_incoming_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 utterance_processing_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 analysis_result_queue: asyncio.Queue[tuple[NewUtterance, AnalysisResult]] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 seen = set()
 seen_order = deque()
-
-
-async def generate_mock_utterances():
-    conversation_uuid = str(uuid.uuid4())
-    for index, text in enumerate(MOCK_UTTERANCES):
-        if index:
-            await asyncio.sleep(MOCK_INTERVAL_SECONDS)
-        utterance = NewUtterance(
-            type=NEW_UTTERANCE_EVENT,
-            conversation_uuid=conversation_uuid,
-            id=index + 1,
-            sample_id=str(uuid.uuid4()),
-            start=index * MOCK_INTERVAL_SECONDS,
-            end=(index + 1) * MOCK_INTERVAL_SECONDS,
-            text=text,
-            spoken_at=utc_now(),
-        )
-        await utterance_incoming_queue.put(utterance)
-        print(utterance.spoken_at, utterance.text)
 
 
 async def listen_for_new_utterances():
@@ -109,15 +87,14 @@ async def run_save_findings():
         analysis_result_queue.task_done()
 
 
-async def run_utterance_pipeline(use_mock_data: bool = False):
-    await create_tables()
+async def run_utterance_pipeline():
     async with asyncio.TaskGroup() as tasks:
         workers = [
             tasks.create_task(run_filter_agent()),
             tasks.create_task(run_english_coach_agent()),
             tasks.create_task(run_save_findings()),
         ]
-        await (generate_mock_utterances() if use_mock_data else listen_for_new_utterances())
+        await listen_for_new_utterances()
         await utterance_incoming_queue.join()
         await utterance_processing_queue.join()
         await analysis_result_queue.join()

@@ -7,35 +7,19 @@ name = "sayvero"
 version = "0.1.0"
 description = "A real-time American English coach that turns spoken conversations into recurring patterns to practice."
 requires-python = ">=3.11,<3.15"
-
 dependencies = [
-    # Core agent stack
     "deepagents>=0.7.0,<0.8",
-    "deepagents-code",
-    "langgraph>=1.0.0,<2.0",
     "langchain>=1.0.0,<2.0",
     "langchain-core>=1.3.3,<2.0",
-    # Model providers
     "langchain-openai",
     "langchain-anthropic",
-    # Tracing + sandboxed execution
-    "langsmith[sandbox]",
-    "langchain-quickjs",
-    # Tool integrations
-    "langchain-mcp-adapters",
-    # Rendering
-    "matplotlib>=3.11.0",
-    "markdown",
-    "nh3",
     "python-dotenv",
     "fastapi>=0.141.1",
     "httpx>=0.28.1",
     "httpx-sse>=0.4.3",
     "uvicorn>=0.53.0",
-    "sse-starlette>=3.3.4",
     "sqlalchemy>=2.0.54",
     "aiosqlite>=0.22.1",
-    "jinja2>=3.1.6",
 ]
 
 [dependency-groups]
@@ -43,13 +27,6 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "ruff>=0.15.17",
-    # Notebook toolchain. `notebook` is what PyCharm's Jupyter server needs
-    # (jupyterlab alone is not enough), and `pip` is what its package manager
-    # uses -- a uv-created venv has neither unless asked.
-    "ipykernel>=6.29",
-    "jupyterlab>=4.2",
-    "notebook>=7.2",
-    "pip",
 ]
 
 [tool.setuptools.packages.find]
@@ -57,13 +34,8 @@ where = ["src"]
 
 [tool.ruff]
 lint.select = ["E", "F", "I", "UP"]
-lint.ignore = ["T201", "E501", "UP006", "UP007", "E402"]
+lint.ignore = ["T201", "E501"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-# Live tests need a running agent and a real API key; they are opt-in.
-addopts = "-m 'not live'"
-markers = [
-    "live: end-to-end test against a running agent (deselected by default)",
-]
