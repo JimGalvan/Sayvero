@@ -40,7 +40,7 @@ PATTERNS = [
     {
         "pattern": "since two weeks",
         "alternative": "for two weeks",
-        "category": "Tense",
+        "category": "Verb tense",
         "explanation": "Use 'for' with a length of time and 'since' with a starting point.",
         "findings": [
             ("I'm working on it since two weeks.", "I've been working on it for two weeks.", 60),

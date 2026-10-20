@@ -76,7 +76,7 @@ async def run_save_findings():
                 session.add(FindingEntity(
                     original=finding.original,
                     category=finding.category,
-                    alternatives=finding.alternatives,
+                    alternatives=[finding.alternative],
                     explanation=finding.explanation,
                     importance=finding.importance,
                     utterance=utterance.text,

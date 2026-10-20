@@ -10,8 +10,8 @@ A Finding is one language issue the coach found in a single spoken utterance. Fi
 * count: how many Findings share that original text
 
 A Pattern is a recurring mistake, a bad habit the learner has when speaking English, with every Finding of that mistake grouped under it. For example, 'make groceries', 'made groceries', and 'making groceries' are all the same Pattern: 'make groceries' instead of 'go grocery shopping'.
-* pattern: the mistake in its base form, e.g. 'make groceries'
-* alternative: the natural American English phrasing, e.g. 'go grocery shopping'
+* pattern: the mistake in its base form, e.g. 'make groceries'. Just the phrase, with no notes or explanations in parentheses
+* alternative: the single natural American English phrasing, e.g. 'go grocery shopping'. One option only, never options separated by slashes
 
 ## STEPS
 1. Call 'get_findings_without_pattern'. If there are none, stop.

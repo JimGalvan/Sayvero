@@ -12,7 +12,8 @@ Return DROP only when the chunk is clearly not useful for language analysis:
 * repeated words from transcription artifacts
 * extremely short fragments with no useful linguistic
 * Transcription corruption that breaks the sentence's meaning — an unintended duplicated word, a dropped word leaving the sentence unparseable, or word order that cannot resolve into a coherent thought — but only when no plausible coherent reading exists. 
-* Sentences where meaning have been distorted in the data, for example, a sentence like "hello my name car Jim". Where 'car' shouldn't be there. Any other language that is not English. 
+* Sentences where meaning have been distorted in the data, for example, a sentence like "hello my name car Jim". Where 'car' shouldn't be there.
+* Any chunk that is not in English, or that mixes English with another language. 
 * Sentences with missing subjects, auxiliaries, or small function words when their absence could plausibly be caused by speech-to-text transcription errors.
 
 OUTPUT REQUIREMENTS: Output exactly one word — KEEP or DROP. No punctuation, explanation, or additional text.

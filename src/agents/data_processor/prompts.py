@@ -28,6 +28,9 @@ Before returning a finding, confirm all three:
 2. Is this a complete thought the speaker actually finished? If a word seems missing or the phrase breaks off, assume it's a transcript issue and don't report it.
 3. Is this a clear learner pattern worth having them practice and remember? If no, don't report it.
 
+## ENGLISH ONLY
+Only coach English. If the utterance is not in English, or mixes English with another language, return no findings. Never report a finding whose original text contains a non-English word.
+
 ## TRANSCRIPTION UNCERTAINTY
 The transcript comes from speech-to-text and may contain errors, missing words, or boundaries that distort a phrase. Don't turn suspicious wording into learner feedback when it could plausibly result from speech-to-text corruption, a missing word from an adjacent segment, a transcript boundary, missing context, or hesitation/false starts — including wording that could be a mis-transcription of a similar-sounding, correct phrase, or that would be grammatical if a prior segment supplied context not visible here.
 
@@ -35,9 +38,16 @@ If your explanation for a finding would say a word is missing, incomplete, garbl
 
 ## OUTPUT REQUIREMENTS
 For each valid finding, provide:
-* original: the exact text that triggered the finding
-* category: a short description of the language issue
-* alternatives: one natural conversational American English alternative
+* original: the exact text that triggered the finding, copied word for word from the utterance
+* category: exactly one of these labels, whichever fits best:
+  - Grammar: agreement, articles, plurals, auxiliaries, sentence structure
+  - Verb tense: wrong tense or verb form
+  - Preposition: wrong, missing, or extra preposition
+  - Word choice: a word that doesn't mean what the speaker intended
+  - Word order: words or adverbs in an unnatural position
+  - Collocation: words that don't go together in English, e.g. 'make groceries'
+  - Unnatural phrasing: correct-ish wording no native speaker would use
+* alternative: a single natural conversational American English replacement for the original text. One option only, never a list or options separated by slashes
 * explanation: short and reusable-pattern-focused — what the learner can apply going forward, not just what was wrong here
 * importance: high
 * utterance_alternative: the whole utterance rewritten the way a native speaker would naturally say it, with this finding fixed

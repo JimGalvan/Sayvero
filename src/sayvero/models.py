@@ -86,10 +86,20 @@ class NewUtterance(BeeEvent):
         )
 
 
+class FindingCategory(StrEnum):
+    GRAMMAR = "Grammar"
+    VERB_TENSE = "Verb tense"
+    PREPOSITION = "Preposition"
+    WORD_CHOICE = "Word choice"
+    WORD_ORDER = "Word order"
+    COLLOCATION = "Collocation"
+    UNNATURAL_PHRASING = "Unnatural phrasing"
+
+
 class Finding(BaseModel):
     original: str
-    category: str
-    alternatives: list[str]
+    category: FindingCategory
+    alternative: str
     explanation: str
     importance: Literal["high", "medium", "low"]
     utterance_alternative: str
