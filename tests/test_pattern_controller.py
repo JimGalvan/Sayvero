@@ -54,6 +54,7 @@ async def test_lists_weekly_patterns_by_frequency(client):
     assert [pattern["pattern"] for pattern in patterns] == ["explain me", "I'm agree"]
     assert patterns[0]["frequency"] == 2
     assert patterns[0]["utterance"] == "Please explain me the plan."
+    assert patterns[0]["original"] == "explain me"
 
 
 async def test_lists_weekly_patterns_by_recency(client):

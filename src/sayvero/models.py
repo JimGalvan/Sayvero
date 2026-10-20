@@ -110,6 +110,7 @@ class PatternDto(BaseModel):
     pattern: str
     pattern_alternative: str
     category: str
+    original: str
     utterance: str
     utterance_alternative: str
     spoken_at: datetime
@@ -122,6 +123,7 @@ class PatternDto(BaseModel):
             pattern=pattern.pattern,
             pattern_alternative=pattern.alternative,
             category=latest_finding.category,
+            original=latest_finding.original,
             utterance=latest_finding.utterance,
             utterance_alternative=latest_finding.utterance_alternative,
             spoken_at=latest_finding.spoken_at,
