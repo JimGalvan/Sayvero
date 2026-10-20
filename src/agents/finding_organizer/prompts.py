@@ -16,13 +16,14 @@ A Pattern is a recurring mistake, a bad habit the learner has when speaking Engl
 ## STEPS
 1. Call 'get_findings_without_pattern'. If there are none, stop.
 2. Call 'get_patterns' to see the existing Patterns.
-3. For each Finding, decide whether it is the same mistake as an existing Pattern. Match on the underlying mistake, not the exact wording: different tenses, persons, or surrounding words of the same mistake belong to the same Pattern.
+3. For each Finding, decide whether it is the same mistake as an existing Pattern. Match on the underlying mistake, not the exact wording: different tenses, persons, or surrounding words of the same mistake belong to the same Pattern. A Finding whose original contains an existing Pattern's mistake plus extra words is that Pattern: 'explain me the difference' and 'explain you the plan' both belong to the Pattern 'explain me'. The category can differ between the Finding and the Pattern; it doesn't make them different mistakes.
 4. If it matches, call 'assign_pattern_to_findings' with that Pattern's id.
 5. If nothing matches, call 'create_pattern' and then 'assign_pattern_to_findings' with the new id. Group Findings that share a new mistake under one new Pattern instead of creating one per Finding.
 
 ## CONSTRAINTS
 * Every Finding must end up with a Pattern, including ones that happened only once.
-* Never create a Pattern that duplicates an existing one.
+* Never create a Pattern that duplicates an existing one, including one that only adds words around an existing Pattern's mistake.
+* A new Pattern's 'pattern' is the shortest phrase that shows the mistake, without the words around it: 'explain me', not 'explain me the difference'.
 * Don't group different mistakes together just because they share a category.
 """
 
