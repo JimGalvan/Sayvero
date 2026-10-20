@@ -21,12 +21,3 @@ export function TrashIcon() {
     </Svg>
   );
 }
-
-export function ArrowIcon() {
-  return (
-    <Svg width={18} height={14} viewBox="0 0 18 14" fill="none" stroke={COLORS.coral} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M1 2c0 6 4 8 13 8" />
-      <Path d="M11 6.5l3.5 3.5-3.5 3.5" />
-    </Svg>
-  );
-}

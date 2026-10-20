@@ -15,7 +15,6 @@ export const FONTS = {
   sansSemiBold: 'Inter_600SemiBold',
   serif: 'Fraunces_400Regular',
   serifItalic: 'Fraunces_400Regular_Italic',
-  serifMediumItalic: 'Fraunces_500Medium_Italic',
 };
 
 export const SCREEN_GUTTER = 20;

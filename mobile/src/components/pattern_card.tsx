@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, FONTS, PRESSED_OPACITY } from '../constants/theme_constants';
 import { Pattern } from '../models/pattern_models';
+import { TextUtils } from '../utils/text_utils';
 import { TimeUtils } from '../utils/time_utils';
-import { ArrowIcon, TrashIcon } from './icons';
+import { TrashIcon } from './icons';
 
 interface PatternCardProps {
   pattern: Pattern;
@@ -13,6 +14,7 @@ interface PatternCardProps {
 
 export function PatternCard({ pattern, onDelete }: PatternCardProps) {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const utterance = TextUtils.highlight(pattern.utterance, pattern.original);
 
   return (
     <View style={styles.card}>
@@ -34,21 +36,16 @@ export function PatternCard({ pattern, onDelete }: PatternCardProps) {
             <TrashIcon />
           </Pressable>
         </View>
-        <Text style={styles.said}>{pattern.pattern}</Text>
-        <View style={styles.betterRow}>
-          <View style={styles.arrow}>
-            <ArrowIcon />
-          </View>
-          <Text style={styles.better}>{pattern.pattern_alternative}</Text>
+        <Text style={styles.utterance}>
+          {utterance.before}
+          <Text style={styles.mistake}>{utterance.highlight}</Text>
+          {utterance.after}
+        </Text>
+        <View style={styles.tryBox}>
+          <Text style={styles.tryBadge}>Try</Text>
+          <Text style={styles.tryText}>{pattern.utterance_alternative}</Text>
         </View>
-        <View style={styles.example}>
-          <Text style={styles.utterance}>{pattern.utterance}</Text>
-          <View style={styles.tryRow}>
-            <Text style={styles.tryBadge}>Try</Text>
-            <Text style={styles.tryText}>{pattern.utterance_alternative}</Text>
-          </View>
-        </View>
-        <Text style={styles.last}>Last: {TimeUtils.formatSpokenAt(pattern.spoken_at)}</Text>
+        <Text style={styles.lastSeen}>Last seen: {TimeUtils.formatSpokenAt(pattern.spoken_at)}</Text>
         {isConfirmingDelete && (
           <View style={styles.confirmRow}>
             <Text style={styles.confirmText}>Delete this pattern?</Text>
@@ -109,75 +106,57 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     minWidth: 0,
-    gap: 6,
+    gap: 12,
   },
   categoryRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    alignItems: 'flex-start',
+    gap: 7,
   },
   categoryDot: {
-    width: 5,
-    height: 5,
+    width: 6,
+    height: 6,
+    marginTop: 6.5,
     borderRadius: 3,
     backgroundColor: COLORS.coral,
   },
   category: {
     flex: 1,
     fontFamily: FONTS.sansMedium,
-    fontSize: 12,
-    color: COLORS.accent,
-  },
-  said: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    borderRadius: 8,
-    overflow: 'hidden',
-    backgroundColor: COLORS.coralSoft,
-    fontFamily: FONTS.sans,
     fontSize: 14,
     lineHeight: 19,
-    color: COLORS.ink,
-    textDecorationLine: 'line-through',
-    textDecorationColor: COLORS.coral,
-  },
-  betterRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 7,
-  },
-  arrow: {
-    paddingTop: 6,
-  },
-  better: {
-    flex: 1,
-    fontFamily: FONTS.serifMediumItalic,
-    fontSize: 21,
-    lineHeight: 25,
     color: COLORS.accent,
   },
-  example: {
-    marginTop: 6,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    backgroundColor: COLORS.canvas,
-    gap: 8,
+  deleteButton: {
+    marginTop: -2,
+    padding: 4,
+  },
+  pressed: {
+    opacity: PRESSED_OPACITY,
   },
   utterance: {
     fontFamily: FONTS.serif,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 19,
+    lineHeight: 28,
     color: COLORS.ink,
   },
-  tryRow: {
+  mistake: {
+    borderRadius: 8,
+    backgroundColor: COLORS.coralSoft,
+    textDecorationLine: 'line-through',
+    textDecorationColor: COLORS.coral,
+  },
+  tryBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
+    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: COLORS.canvas,
   },
   tryBadge: {
-    marginTop: 1,
+    marginTop: 2,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
@@ -189,28 +168,20 @@ const styles = StyleSheet.create({
   },
   tryText: {
     flex: 1,
-    fontFamily: FONTS.sansMedium,
-    fontSize: 14,
-    lineHeight: 20,
+    fontFamily: FONTS.serif,
+    fontSize: 17,
+    lineHeight: 24,
     color: COLORS.accent,
   },
-  last: {
-    marginTop: 6,
+  lastSeen: {
     fontFamily: FONTS.sans,
     fontSize: 12,
     color: COLORS.muted,
-  },
-  deleteButton: {
-    padding: 4,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
   },
   confirmRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 8,
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: COLORS.line,
