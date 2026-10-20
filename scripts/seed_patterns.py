@@ -5,55 +5,91 @@ from sqlalchemy import select
 
 from sayvero.database import SessionLocal, create_tables
 from sayvero.models import FindingEntity, PatternEntity, utc_now
+from sayvero.time_utils import TimeUtils
 
 PATTERNS = [
     {
-        "pattern": "make groceries",
-        "alternative": "go grocery shopping",
-        "category": "Collocation",
-        "explanation": "'Groceries' are the things you buy, not an action. For the errand, say 'go grocery shopping'.",
-        "findings": [
-            ("Yesterday I went to the store to make groceries before work.", "Yesterday I went grocery shopping before work.", 2),
-            ("We still need to make groceries for the party.", "We still need to go grocery shopping for the party.", 30),
-            ("I will leave early to make groceries.", "I'm leaving early to go grocery shopping.", 54),
-        ],
-    },
-    {
         "pattern": "explain me",
         "alternative": "explain to me",
-        "category": "Grammar",
+        "category": "Preposition",
         "explanation": "'Explain' needs 'to' before the person: explain something to someone.",
         "findings": [
-            ("Can you explain me how the new flow works?", "Can you explain to me how the new flow works?", 1),
-            ("Please explain me the pricing again.", "Could you explain the pricing to me again?", 40),
+            ("explain me", "Can you explain me how the new schedule works?", "Can you explain to me how the new schedule works?", 17),
+            ("explain you", "Let me explain you what happened with the order.", "Let me explain to you what happened with the order.", 4),
         ],
     },
     {
-        "pattern": "I have 30 years",
-        "alternative": "I'm 30 years old",
+        "pattern": "I am agree",
+        "alternative": "I agree",
         "category": "Grammar",
-        "explanation": "In English, age uses 'be', not 'have': I'm 30, or I'm 30 years old.",
+        "explanation": "'Agree' is a verb, not an adjective, so it doesn't take 'am': just say 'I agree'.",
         "findings": [
-            ("Oh, I have 30 years, and I moved here in May.", "Oh, I'm 30, and I moved here in May.", 24),
+            ("I am agree", "I am agree with you, it's way too expensive.", "I agree with you, it's way too expensive.", 15),
+            ("I'm agree", "Yeah, I'm agree, let's leave at six.", "Yeah, I agree, let's leave at six.", 2.5),
         ],
     },
     {
-        "pattern": "since two weeks",
-        "alternative": "for two weeks",
-        "category": "Verb tense",
-        "explanation": "Use 'for' with a length of time and 'since' with a starting point.",
-        "findings": [
-            ("I'm working on it since two weeks.", "I've been working on it for two weeks.", 60),
-            ("She lives here since three years.", "She's lived here for three years.", 240),
-        ],
-    },
-    {
-        "pattern": "take a decision",
-        "alternative": "make a decision",
+        "pattern": "make homework",
+        "alternative": "do homework",
         "category": "Collocation",
-        "explanation": "American English says 'make a decision'.",
+        "explanation": "In English you 'do' homework, chores, and the dishes. 'Make' is for things you create.",
         "findings": [
-            ("We have to take a decision by Monday.", "We have to make a decision by Monday.", 70),
+            ("make my homework", "I have to make my homework before the game.", "I have to do my homework before the game.", 12),
+            ("making his homework", "He's making his homework right now, he can't talk.", "He's doing his homework right now, he can't talk.", 1.5),
+        ],
+    },
+    {
+        "pattern": "I have hunger",
+        "alternative": "I'm hungry",
+        "category": "Unnatural phrasing",
+        "explanation": "English uses 'be' with hungry, thirsty, cold, and scared: I'm hungry, not I have hunger.",
+        "findings": [
+            ("I have hunger", "I have hunger, do you want to get tacos?", "I'm hungry, do you want to get tacos?", 6),
+        ],
+    },
+    {
+        "pattern": "depends of",
+        "alternative": "depends on",
+        "category": "Preposition",
+        "explanation": "'Depend' always takes 'on': it depends on the weather.",
+        "findings": [
+            ("depends of", "It depends of the weather, honestly.", "It depends on the weather, honestly.", 3.5),
+        ],
+    },
+    {
+        "pattern": "Is very important",
+        "alternative": "It's very important",
+        "category": "Grammar",
+        "explanation": "English sentences need a subject. Start with 'it' even when Spanish would drop it.",
+        "findings": [
+            ("Is very important", "Is very important to send the invoice today.", "It's very important to send the invoice today.", 5),
+        ],
+    },
+    {
+        "pattern": "like very much this",
+        "alternative": "really like this",
+        "category": "Word order",
+        "explanation": "Don't put 'very much' between the verb and its object. Say 'I really like this song' or 'I like this song a lot'.",
+        "findings": [
+            ("like very much this", "I like very much this song, who sings it?", "I really like this song, who sings it?", 8),
+        ],
+    },
+    {
+        "pattern": "live here since three years",
+        "alternative": "have lived here for three years",
+        "category": "Verb tense",
+        "explanation": "For something that started in the past and is still true, use the present perfect with 'for' and a length of time.",
+        "findings": [
+            ("live here since three years", "We live here since three years, we love it.", "We've lived here for three years, we love it.", 9),
+        ],
+    },
+    {
+        "pattern": "present you my friend",
+        "alternative": "introduce you to my friend",
+        "category": "Word choice",
+        "explanation": "When people meet for the first time, you 'introduce' them. 'Present' is for shows and awards.",
+        "findings": [
+            ("present you my friend", "Let me present you my friend Ana.", "Let me introduce you to my friend Ana.", 14),
         ],
     },
 ]
@@ -62,15 +98,24 @@ PATTERNS = [
 async def seed():
     await create_tables()
     async with SessionLocal() as session:
-        if await session.scalar(select(PatternEntity.id).limit(1)):
-            print("Patterns already seeded.")
+        names = []
+        for data in PATTERNS:
+            names.append(data["pattern"])
+        statement = (
+            select(FindingEntity.id)
+            .join(PatternEntity)
+            .where(PatternEntity.pattern.in_(names), FindingEntity.spoken_at >= TimeUtils.get_week_start_datetime())
+            .limit(1)
+        )
+        if await session.scalar(statement):
+            print("Patterns already seeded this week.")
             return
         now = utc_now()
         for data in PATTERNS:
             pattern = PatternEntity(pattern=data["pattern"], alternative=data["alternative"])
-            for utterance, utterance_alternative, hours_ago in data["findings"]:
+            for original, utterance, utterance_alternative, hours_ago in data["findings"]:
                 pattern.findings.append(FindingEntity(
-                    original=data["pattern"],
+                    original=original,
                     category=data["category"],
                     alternatives=[data["alternative"]],
                     explanation=data["explanation"],
