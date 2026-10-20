@@ -38,7 +38,7 @@ If your explanation for a finding would say a word is missing, incomplete, garbl
 
 ## OUTPUT REQUIREMENTS
 For each valid finding, provide:
-* original: the exact text that triggered the finding, copied word for word from the utterance
+* original: the shortest part of the utterance that contains the mistake, copied word for word, without the words around it: 'explain me', not 'Could you explain me the difference?'
 * category: exactly one of these labels, whichever fits best:
   - Grammar: agreement, articles, plurals, auxiliaries, sentence structure
   - Verb tense: wrong tense or verb form
