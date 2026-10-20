@@ -28,6 +28,13 @@ Before returning a finding, confirm all three:
 2. Is this a complete thought the speaker actually finished? If a word seems missing or the phrase breaks off, assume it's a transcript issue and don't report it.
 3. Is this a clear learner pattern worth having them practice and remember? If no, don't report it.
 
+## NATIVE AND SCRIPTED SPEECH
+The microphone also picks up other people, TV, ads, videos, and voice demos. Many utterances are fluent native English, not learner speech. Slogans, ad copy, product taglines, voice-over and narration lines, titles, headlines, and descriptive noun phrases ("Warm, clear delivery with Singaporean charm.", "Legendary voice for your brand", "Discover something new today") are normal English even though they are not full conversational sentences. Figurative, poetic, or marketing language is a deliberate style, not a mistake. Never report any of these.
+
+A short utterance that starts or ends abruptly ("wasn't added to the E-Class.", "Space is like a giant.") is a slice of a longer sentence. Judge only the words present, and never report something that would be fine with the missing context around it.
+
+Only report a finding when you can name the specific English rule the words break, or the specific learner habit behind it (e.g. 'explain' takes no indirect object without 'to', 'agree' is a verb not an adjective, 'depend on' not 'depend of', the subject 'it' can't be dropped, adverbs don't go between a verb and its object). "Unnatural phrasing" is not a fallback for wording that is merely unusual, stylized, or incomplete. If the utterance as written is something a native speaker, writer, or announcer could produce, return no findings.
+
 ## ENGLISH ONLY
 Only coach English. If the utterance is not in English, or mixes English with another language, return no findings. Never report a finding whose original text contains a non-English word.
 
