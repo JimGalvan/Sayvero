@@ -1,65 +1,19 @@
-# Environment & secrets
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-secrets/
-credentials/
-client_secret_*.json
 
-# Editor autosave / lock files — these can mirror .env and leak secrets
-\#*\#
-.#*
-*~
-*.bak
-*.swp
-*.swo
-
-# Python
 __pycache__/
 *.py[cod]
-*.so
-*.egg
 *.egg-info/
-dist/
-build/
-.eggs/
-
-# Virtual environments
 .venv/
-venv/
-env/
-ENV/
-.uv/
-
-# IDE
-.vscode/
-.cursor/
-# .idea: share the module's source roots, ignore per-user state.
-.idea/*
-!.idea/sayvero.iml
-!.idea/modules.xml
-pyrightconfig.json
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-logs/
-
-# Test & coverage
 .pytest_cache/
 .ruff_cache/
-.coverage
-htmlcov/
 
-# Jupyter
-.ipynb_checkpoints/
+.idea/
+.vscode/
+.claude/
+.mcp.json
+CLAUDE.md
+docs/
 
-# Generated at runtime by the backend
 data/*.db
