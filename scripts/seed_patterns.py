@@ -95,23 +95,25 @@ PATTERNS = [
 ]
 
 
+async def seeded_this_week(session, name: str) -> bool:
+    statement = (
+        select(FindingEntity.id)
+        .join(PatternEntity)
+        .where(PatternEntity.pattern == name, FindingEntity.spoken_at >= TimeUtils.get_week_start_datetime())
+        .limit(1)
+    )
+    return bool(await session.scalar(statement))
+
+
 async def seed():
     await create_tables()
     async with SessionLocal() as session:
-        names = []
-        for data in PATTERNS:
-            names.append(data["pattern"])
-        statement = (
-            select(FindingEntity.id)
-            .join(PatternEntity)
-            .where(PatternEntity.pattern.in_(names), FindingEntity.spoken_at >= TimeUtils.get_week_start_datetime())
-            .limit(1)
-        )
-        if await session.scalar(statement):
-            print("Patterns already seeded this week.")
-            return
         now = utc_now()
+        seeded = 0
         for data in PATTERNS:
+            if await seeded_this_week(session, data["pattern"]):
+                continue
+            seeded += 1
             pattern = PatternEntity(pattern=data["pattern"], alternative=data["alternative"])
             for original, utterance, utterance_alternative, hours_ago in data["findings"]:
                 pattern.findings.append(FindingEntity(
@@ -126,7 +128,7 @@ async def seed():
                 ))
             session.add(pattern)
         await session.commit()
-        print(f"Seeded {len(PATTERNS)} patterns.")
+        print(f"Seeded {seeded} missing patterns.")
 
 
 if __name__ == "__main__":
