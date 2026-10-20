@@ -1,30 +1,99 @@
 # Sayvero
 
-A template for building deep agents on the LangChain stack (`deepagents`,
-LangGraph, LangChain), with a sample app to read and then replace.
+An American English coach for your real conversations. Sayvero listens to what
+you say through your Bee wearable, catches the mistakes you keep repeating, and
+shows them back to you as a short weekly list of patterns to practice.
 
-## Quick start
+Language apps teach you from scripted lessons. Sayvero starts from how you
+actually talk at work, at home, and with friends, so what you practice is
+what you really get wrong.
+
+## How it works
+
+```
+Bee wearable ──> bee proxy (Bee CLI) ──SSE──> FastAPI backend ──> Expo app
+                                               │
+                     filter agent ─> coach agent ─> organizer agent
+                                               │
+                                             SQLite
+```
+
+1. **Live transcript.** The backend subscribes to `new-utterance` events from
+   the Bee CLI's local proxy (`/v1/stream`) while you talk.
+2. **Filter agent.** Drops chunks with nothing to analyze, like
+   "okay", filler, or transcription noise.
+3. **Coach agent.** Reads each kept utterance as spoken English, not written
+   text, and returns only clear, high-confidence learner mistakes, each with a
+   natural alternative and a rewrite of the whole sentence.
+4. **Organizer agent.** Every 10 seconds it groups new findings into patterns,
+   so "make groceries", "made groceries" and "making groceries" all count
+   toward one habit: *make groceries → go grocery shopping*.
+5. **App.** The Expo app lists this week's patterns, sorted by how often they
+   happen or how recently, each with the last real sentence you said and how a
+   native speaker would say it.
+
+The agent code is in [src/agents](src/agents), the pipeline in
+[src/sayvero/utterance_pipeline.py](src/sayvero/utterance_pipeline.py), and the
+app in [mobile](mobile).
+
+## Requirements
+
+- A Bee device paired to your account
+- Python 3.11+ and [uv](https://docs.astral.sh/uv/)
+- Node.js 20+
+- An OpenAI API key (or any provider LangChain's `init_chat_model` supports)
+
+## Run it
+
+**1. Bee CLI**
+
+```bash
+npm install -g @beeai/cli
+bee login
+bee proxy --port 8787
+```
+
+Leave the proxy running. The backend reads the live stream from
+`http://127.0.0.1:8787/v1/stream`.
+
+**2. Backend**
 
 ```bash
 uv sync
-uv run python scripts/setup.py     # .env, database, jupyter kernel, checks
-# add OPENAI_API_KEY to .env
-uv run python scripts/dev.py       # mail MCP server + LangGraph dev server
+uv run python scripts/setup.py
 ```
 
-Both scripts are idempotent. `uv run python scripts/doctor.py` diagnoses setup.
+This creates `.env` from `.env.example`. Add your `OPENAI_API_KEY` to it, then:
 
-## Layout
-
-```
-src/agent_core/      model setup and settings
-scripts/             setup, init_db, doctor, dev, install_kernel
-notebooks/           async agent notebook
-sample/hello/        smallest agent that runs
-sample/assistant/    full reference app
+```bash
+uv run uvicorn sayvero.main:app --port 8000
 ```
 
-`sample/` is deletable: `agent_core` never imports from it.
+The backend starts listening to Bee straight away. Talk with the Bee on and
+you'll see each utterance, the filter decision, and any findings in the
+console.
+
+**3. App**
+
+```bash
+cd mobile
+npm install
+cp .env.example .env
+npx expo start
+```
+
+Press `w` for the web preview, or scan the QR code with Expo Go. On a phone,
+set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your computer's LAN address (for
+example `http://192.168.1.20:8000`) and start the backend with
+`--host 0.0.0.0`.
+
+The backend also serves a simple web version of the same screen at
+`http://localhost:8000/patterns`.
+
+## Trying it without a Bee
+
+`uv run python scripts/seed_patterns.py` fills the database with sample
+patterns so you can look at the app without recording anything.
 
 ## Configuration
 
@@ -32,87 +101,22 @@ All in `.env`.
 
 | Variable | |
 |---|---|
-| `MODEL` | workhorse model, e.g. `openai:gpt-4.1` |
-| `STRONG_MODEL` | planning and review; defaults to `MODEL` |
+| `MODEL` | model for the agents, e.g. `openai:gpt-4.1` |
+| `STRONG_MODEL` | defaults to `MODEL` |
 | `OPENAI_API_KEY` | required for the default provider |
-| `LANGSMITH_API_KEY` | optional for tracing, required for `--sandbox` |
-| `TAVILY_API_KEY` | optional; absent disables the research subagent |
-| `MCP_MAIL_PORT` / `LANGGRAPH_PORT` | 5002 / 2024 |
+| `LANGSMITH_API_KEY` | optional, for tracing |
 
-Changing provider is an env change, not a code change:
-`MODEL=anthropic:claude-sonnet-4-6`. Missing optional keys disable a feature
-rather than crashing.
-
-## The sample app
-
-A sales assistant coordinating four specialists. It owns no external system
-itself, so both gated writes are only reachable through an approval gate.
-
-| Subagent | Owns | Gated write |
-|---|---|---|
-| `analyst` | database | `add_customer` |
-| `inbox` | mailbox (MCP) | `mail_create_draft` |
-| `reviewer` | quote arithmetic | |
-| `researcher` | web search, confined to `/research/**` | |
-
-Patterns worth copying: trust boundaries enforced in tools rather than prompts
-([tools/sql.py](sample/assistant/tools/sql.py) opens a read-only connection
-*and* validates the statement); gated writes kept on specialists so delegation
-can't reach them ungated; memory the analyst bootstraps itself from
-`introspect_schema`; filesystem permissions confining the subagent that handles
-untrusted web text.
-
-To swap in your own domain: replace `data/seed.sql` and re-run `init_db.py`,
-rewrite `AGENTS.md` and `skills/`, then adjust `REP_ID` in `tools/sql.py` and
-the roster in `subagents.py`. Nothing hardcodes the table names.
-
-`agent_sandbox.py` is the same agent with its whole filesystem inside a
-per-thread LangSmith sandbox: `scripts/dev.py --sandbox`.
-
-## Notebooks
-
-```bash
-uv run jupyter lab
-```
-
-Open [notebooks/agent.ipynb](notebooks/agent.ipynb) and select the
-**sayvero (async)** kernel. It launches via [pw_kernel.py](pw_kernel.py) so
-top-level `await` can spawn subprocesses on Windows; the stock `python3` kernel
-raises `NotImplementedError` instead. To check which one you got:
-
-```python
-import asyncio; print(type(asyncio.get_event_loop_policy()).__name__)
-```
-
-`_ProactorPolicy` is correct. In PyCharm, set the interpreter to
-`.venv\Scripts\python.exe` and pick that kernel.
+Switching provider is an env change: `MODEL=anthropic:claude-sonnet-4-6` with
+`ANTHROPIC_API_KEY` set.
 
 ## Tests
 
 ```bash
-uv run pytest              # offline: no API key or server needed
-uv run pytest -m live -v   # end-to-end: needs dev.py running and a real key
+uv run pytest
 ```
 
-Offline tests cover the places where a bug is a security bug: the SQL trust
-boundary, the chart tool's write path, the HTML sanitizer. Live tests isolate
-one capability each and skip when the server isn't running.
+`uv run python scripts/doctor.py` checks your setup if something doesn't start.
 
-## Troubleshooting
+## License
 
-Start with `uv run python scripts/doctor.py`.
-
-| Symptom | Fix |
-|---|---|
-| `langgraph` not found | `uv sync`, or prefix with `uv run` |
-| PyCharm can't start Jupyter | `uv sync`; it needs `notebook` and `pip` |
-| `No module named 'src'` | IDE auto-import added a `src.` prefix; use `agent_core...` |
-| Inbox features missing | Run `sample/assistant/mcp/server.py` directly to see why |
-| Port already in use | Change `MCP_MAIL_PORT` / `LANGGRAPH_PORT` |
-| Sandbox agent won't run | Set `LANGSMITH_API_KEY` |
-
-## Attribution
-
-The architecture follows patterns from LangChain Academy's
-[Deep Agents](https://academy.langchain.com/courses/foundation-introduction-to-deepagents)
-course; the code is an independent implementation.
+[Apache 2.0](LICENSE)
