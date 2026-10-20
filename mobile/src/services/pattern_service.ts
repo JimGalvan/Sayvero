@@ -9,4 +9,11 @@ export class PatternService {
     }
     return response.json();
   }
+
+  static async delete(patternId: string): Promise<void> {
+    const response = await fetch(`${API_URL}${PATTERNS_PATH}/${patternId}`, { method: 'DELETE' });
+    if (!response.ok) {
+      throw new Error(`Pattern delete failed with ${response.status}`);
+    }
+  }
 }

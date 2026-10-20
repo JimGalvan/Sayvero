@@ -1,15 +1,19 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLORS, FONTS } from '../constants/theme_constants';
+import { COLORS, FONTS, PRESSED_OPACITY } from '../constants/theme_constants';
 import { Pattern } from '../models/pattern_models';
 import { TimeUtils } from '../utils/time_utils';
-import { ArrowIcon } from './icons';
+import { ArrowIcon, TrashIcon } from './icons';
 
 interface PatternCardProps {
   pattern: Pattern;
+  onDelete: () => void;
 }
 
-export function PatternCard({ pattern }: PatternCardProps) {
+export function PatternCard({ pattern, onDelete }: PatternCardProps) {
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+
   return (
     <View style={styles.card}>
       <View style={styles.count}>
@@ -20,6 +24,15 @@ export function PatternCard({ pattern }: PatternCardProps) {
         <View style={styles.categoryRow}>
           <View style={styles.categoryDot} />
           <Text style={styles.category}>{pattern.category}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete pattern"
+            hitSlop={8}
+            onPress={() => setIsConfirmingDelete(true)}
+            style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}
+          >
+            <TrashIcon />
+          </Pressable>
         </View>
         <Text style={styles.said}>{pattern.pattern}</Text>
         <View style={styles.betterRow}>
@@ -36,6 +49,25 @@ export function PatternCard({ pattern }: PatternCardProps) {
           </View>
         </View>
         <Text style={styles.last}>Last: {TimeUtils.formatSpokenAt(pattern.spoken_at)}</Text>
+        {isConfirmingDelete && (
+          <View style={styles.confirmRow}>
+            <Text style={styles.confirmText}>Delete this pattern?</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setIsConfirmingDelete(false)}
+              style={({ pressed }) => [styles.confirmButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.cancelLabel}>Cancel</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onDelete}
+              style={({ pressed }) => [styles.confirmButton, styles.deleteConfirmButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.deleteLabel}>Delete</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -91,7 +123,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.coral,
   },
   category: {
-    flexShrink: 1,
+    flex: 1,
     fontFamily: FONTS.sansMedium,
     fontSize: 12,
     color: COLORS.accent,
@@ -167,5 +199,48 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.sans,
     fontSize: 12,
     color: COLORS.muted,
+  },
+  deleteButton: {
+    padding: 4,
+  },
+  pressed: {
+    opacity: PRESSED_OPACITY,
+  },
+  confirmRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.line,
+  },
+  confirmText: {
+    flex: 1,
+    fontFamily: FONTS.sansMedium,
+    fontSize: 13,
+    color: COLORS.ink,
+  },
+  confirmButton: {
+    height: 32,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    justifyContent: 'center',
+  },
+  deleteConfirmButton: {
+    borderColor: COLORS.coral,
+    backgroundColor: COLORS.coral,
+  },
+  cancelLabel: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 13,
+    color: COLORS.ink,
+  },
+  deleteLabel: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13,
+    color: COLORS.surface,
   },
 });

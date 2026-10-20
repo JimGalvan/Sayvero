@@ -11,6 +11,17 @@ export function RefreshIcon() {
   );
 }
 
+export function TrashIcon() {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={COLORS.muted} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M4 7h16" />
+      <Path d="M10 11v6M14 11v6" />
+      <Path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+      <Path d="M9 7V4h6v3" />
+    </Svg>
+  );
+}
+
 export function ArrowIcon() {
   return (
     <Svg width={18} height={14} viewBox="0 0 18 14" fill="none" stroke={COLORS.coral} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">

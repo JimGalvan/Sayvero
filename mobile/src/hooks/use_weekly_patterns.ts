@@ -24,5 +24,10 @@ export function useWeeklyPatterns(sort: PatternSort) {
     load();
   }, [load]);
 
-  return { patterns, isLoading, hasError, refresh: load };
+  const remove = useCallback(async (patternId: string) => {
+    await PatternService.delete(patternId);
+    setPatterns((current) => current.filter((pattern) => pattern.id !== patternId));
+  }, []);
+
+  return { patterns, isLoading, hasError, refresh: load, remove };
 }

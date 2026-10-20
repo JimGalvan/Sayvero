@@ -10,7 +10,7 @@ import { PatternSort } from '../models/pattern_models';
 
 export function PatternsScreen() {
   const [sort, setSort] = useState(PatternSort.Frequent);
-  const { patterns, isLoading, hasError, refresh } = useWeeklyPatterns(sort);
+  const { patterns, isLoading, hasError, refresh, remove } = useWeeklyPatterns(sort);
   const emptyMessage = hasError ? 'Couldn’t load your patterns.' : 'No patterns this week yet.';
 
   return (
@@ -19,7 +19,7 @@ export function PatternsScreen() {
       <FlatList
         data={patterns}
         keyExtractor={(pattern) => pattern.id}
-        renderItem={({ item }) => <PatternCard pattern={item} />}
+        renderItem={({ item }) => <PatternCard pattern={item} onDelete={() => remove(item.id)} />}
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={isLoading ? null : <Text style={styles.empty}>{emptyMessage}</Text>}
         contentContainerStyle={styles.list}
