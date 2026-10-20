@@ -2,9 +2,9 @@ from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
-from sayvero.models import FindingEntity, PatternDto, PatternSort
+from sayvero.models import FindingEntity, PatternDto, PatternEntity, PatternSort
 from sayvero.time_utils import TimeUtils
 
 
@@ -19,6 +19,15 @@ class PatternService:
         if sort == PatternSort.FREQUENT:
             patterns.sort(key=lambda pattern: pattern.frequency, reverse=True)
         return patterns
+
+    async def delete(self, pattern_id: str) -> bool:
+        async with self.session_factory() as session:
+            pattern = await session.get(PatternEntity, pattern_id, options=[selectinload(PatternEntity.findings)])
+            if not pattern:
+                return False
+            await session.delete(pattern)
+            await session.commit()
+        return True
 
     async def find_findings_since(self, since: datetime) -> list[FindingEntity]:
         statement = (

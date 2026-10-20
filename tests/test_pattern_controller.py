@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -63,3 +64,18 @@ async def test_lists_weekly_patterns_by_recency(client):
 async def test_rejects_unknown_sort(client):
     response = await client.get(PATTERNS_API_PREFIX, params={"sort": "fading"})
     assert response.status_code == 422
+
+
+async def test_deletes_pattern_with_its_findings(client):
+    patterns = (await client.get(PATTERNS_API_PREFIX)).json()
+    response = await client.delete(f"{PATTERNS_API_PREFIX}/{patterns[0]['id']}")
+    assert response.status_code == 204
+    remaining = (await client.get(PATTERNS_API_PREFIX)).json()
+    assert [pattern["pattern"] for pattern in remaining] == ["I'm agree"]
+    async with pattern_service.session_factory() as session:
+        assert await session.scalar(select(func.count()).select_from(FindingEntity)) == 1
+
+
+async def test_delete_unknown_pattern_returns_not_found(client):
+    response = await client.delete(f"{PATTERNS_API_PREFIX}/missing")
+    assert response.status_code == 404

@@ -39,7 +39,7 @@ class PatternEntity(Base):
     __tablename__ = "patterns"
     pattern: Mapped[str] = mapped_column(Text)
     alternative: Mapped[str] = mapped_column(Text)
-    findings: Mapped[list["FindingEntity"]] = relationship(back_populates="pattern")
+    findings: Mapped[list["FindingEntity"]] = relationship(back_populates="pattern", cascade="all, delete-orphan")
 
 
 class FindingEntity(Base):
