@@ -115,15 +115,15 @@ async def seed():
                 continue
             seeded += 1
             pattern = PatternEntity(pattern=data["pattern"], alternative=data["alternative"])
-            for original, utterance, utterance_alternative, hours_ago in data["findings"]:
+            for original, utterance, corrected_utterance, hours_ago in data["findings"]:
                 pattern.findings.append(FindingEntity(
                     original=original,
                     category=data["category"],
-                    alternatives=[data["alternative"]],
+                    alternative=data["alternative"],
                     explanation=data["explanation"],
                     importance="high",
                     utterance=utterance,
-                    utterance_alternative=utterance_alternative,
+                    corrected_utterance=corrected_utterance,
                     spoken_at=now - timedelta(hours=hours_ago),
                 ))
             session.add(pattern)

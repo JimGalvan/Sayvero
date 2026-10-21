@@ -5,23 +5,23 @@ from collections import deque
 import httpx
 from httpx_sse import aconnect_sse
 
-from agents.data_processor.agent import data_processor_agent
-from agents.stream_analyzer.agent import stream_analyzer_agent
+from agents.english_coach.agent import english_coach_agent
+from agents.utterance_filter.agent import utterance_filter_agent
 from sayvero.constants import (
+    AGENT_CALL_TIMEOUT_SECONDS,
     BEE_CONNECT_TIMEOUT_SECONDS,
     BEE_STREAM_URL,
     KEEP_DECISION,
     MAX_SEEN_UTTERANCES,
     NEW_UTTERANCE_EVENT,
     QUEUE_MAX_SIZE,
-    UTTERANCE_AGENT_TIMEOUT_SECONDS,
 )
 from sayvero.database import SessionLocal
-from sayvero.models import AnalysisResult, FindingEntity, NewUtterance
+from sayvero.models import CoachResult, FindingEntity, NewUtterance
 
 utterance_incoming_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 utterance_processing_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
-analysis_result_queue: asyncio.Queue[tuple[NewUtterance, AnalysisResult]] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
+coach_results: asyncio.Queue[tuple[NewUtterance, CoachResult]] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 seen = set()
 seen_order = deque()
 logger = logging.getLogger(__name__)
@@ -49,13 +49,13 @@ def is_new_utterance(utterance: NewUtterance) -> bool:
     return True
 
 
-async def run_filter_agent():
+async def run_filter_worker():
     while True:
         utterance: NewUtterance = await utterance_incoming_queue.get()
         try:
             if is_new_utterance(utterance):
-                request = stream_analyzer_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
-                response = await asyncio.wait_for(request, UTTERANCE_AGENT_TIMEOUT_SECONDS)
+                request = utterance_filter_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
+                response = await asyncio.wait_for(request, AGENT_CALL_TIMEOUT_SECONDS)
                 decision = response["messages"][-1].content
                 print(f"{decision}: {utterance.text}")
                 if decision == KEEP_DECISION:
@@ -65,49 +65,49 @@ async def run_filter_agent():
         utterance_incoming_queue.task_done()
 
 
-async def run_english_coach_agent():
+async def run_coach_worker():
     while True:
         utterance = await utterance_processing_queue.get()
         try:
-            request = data_processor_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
-            response = await asyncio.wait_for(request, UTTERANCE_AGENT_TIMEOUT_SECONDS)
-            analysis: AnalysisResult = response["structured_response"]
+            request = english_coach_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
+            response = await asyncio.wait_for(request, AGENT_CALL_TIMEOUT_SECONDS)
+            analysis: CoachResult = response["structured_response"]
             print(analysis.findings)
-            await analysis_result_queue.put((utterance, analysis))
+            await coach_results.put((utterance, analysis))
         except Exception:
             logger.exception("English coach agent failed on utterance: %s", utterance.text)
         utterance_processing_queue.task_done()
 
 
-async def run_save_findings():
+async def run_save_worker():
     while True:
-        utterance, analysis_result = await analysis_result_queue.get()
+        utterance, analysis_result = await coach_results.get()
         async with SessionLocal() as session:
             for finding in analysis_result.findings:
                 session.add(FindingEntity(
                     original=finding.original,
                     category=finding.category,
-                    alternatives=[finding.alternative],
+                    alternative=finding.alternative,
                     explanation=finding.explanation,
                     importance=finding.importance,
                     utterance=utterance.text,
-                    utterance_alternative=finding.utterance_alternative,
+                    corrected_utterance=finding.utterance_alternative,
                     spoken_at=utterance.spoken_at,
                 ))
             await session.commit()
-        analysis_result_queue.task_done()
+        coach_results.task_done()
 
 
 async def run_utterance_pipeline():
     async with asyncio.TaskGroup() as tasks:
         workers = [
-            tasks.create_task(run_filter_agent()),
-            tasks.create_task(run_english_coach_agent()),
-            tasks.create_task(run_save_findings()),
+            tasks.create_task(run_filter_worker()),
+            tasks.create_task(run_coach_worker()),
+            tasks.create_task(run_save_worker()),
         ]
         await listen_for_new_utterances()
         await utterance_incoming_queue.join()
         await utterance_processing_queue.join()
-        await analysis_result_queue.join()
+        await coach_results.join()
         for worker in workers:
             worker.cancel()

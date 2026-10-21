@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sayvero.constants import CORS_ALLOWED_ORIGINS
 from sayvero.controller import pattern_controller
 from sayvero.database import create_tables
-from sayvero.finding_organizer import run_finding_organizer_periodically
+from sayvero.organizer_loop import run_finding_organizer_periodically
 from sayvero.utterance_pipeline import run_utterance_pipeline
 
 logger = logging.getLogger(__name__)

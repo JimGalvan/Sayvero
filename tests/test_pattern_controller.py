@@ -16,11 +16,11 @@ def build_finding(pattern: PatternEntity, utterance: str, seconds_ago: int) -> F
     return FindingEntity(
         original=pattern.pattern,
         category="Grammar",
-        alternatives=[pattern.alternative],
+        alternative=pattern.alternative,
         explanation="",
         importance="high",
         utterance=utterance,
-        utterance_alternative=utterance,
+        corrected_utterance=utterance,
         spoken_at=utc_now() - timedelta(seconds=seconds_ago),
         pattern=pattern,
     )

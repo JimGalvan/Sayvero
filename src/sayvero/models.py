@@ -5,7 +5,7 @@ from functools import partial
 from typing import Literal
 
 from pydantic import BaseModel
-from sqlalchemy import JSON, ForeignKey, String, Text
+from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import DateTime, TypeDecorator
 
@@ -46,11 +46,11 @@ class FindingEntity(Base):
     __tablename__ = "findings"
     original: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(CATEGORY_MAX_LENGTH))
-    alternatives: Mapped[list[str]] = mapped_column(JSON)
+    alternative: Mapped[str] = mapped_column(Text)
     explanation: Mapped[str] = mapped_column(Text)
     importance: Mapped[str] = mapped_column(String(IMPORTANCE_MAX_LENGTH))
     utterance: Mapped[str] = mapped_column(Text)
-    utterance_alternative: Mapped[str] = mapped_column(Text)
+    corrected_utterance: Mapped[str] = mapped_column(Text)
     spoken_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
     pattern_id: Mapped[str | None] = mapped_column(String(ID_LENGTH), ForeignKey("patterns.id"), index=True)
     pattern: Mapped[PatternEntity | None] = relationship(back_populates="findings")
@@ -96,7 +96,7 @@ class FindingCategory(StrEnum):
     UNNATURAL_PHRASING = "Unnatural phrasing"
 
 
-class Finding(BaseModel):
+class CoachFinding(BaseModel):
     original: str
     category: FindingCategory
     alternative: str
@@ -105,8 +105,8 @@ class Finding(BaseModel):
     utterance_alternative: str
 
 
-class AnalysisResult(BaseModel):
-    findings: list[Finding]
+class CoachResult(BaseModel):
+    findings: list[CoachFinding]
 
 
 class PatternSort(StrEnum):
@@ -135,6 +135,6 @@ class PatternDto(BaseModel):
             category=latest_finding.category,
             original=latest_finding.original,
             utterance=latest_finding.utterance,
-            utterance_alternative=latest_finding.utterance_alternative,
+            utterance_alternative=latest_finding.corrected_utterance,
             spoken_at=latest_finding.spoken_at,
         )

@@ -4,7 +4,7 @@ from collections import deque
 import pytest
 
 from sayvero import utterance_pipeline
-from sayvero.models import AnalysisResult, NewUtterance, utc_now
+from sayvero.models import CoachResult, NewUtterance, utc_now
 
 HANG = "hang"
 FAIL = "fail"
@@ -34,10 +34,10 @@ def build_utterance(text: str) -> NewUtterance:
 def fresh_pipeline_state(monkeypatch):
     monkeypatch.setattr(utterance_pipeline, "utterance_incoming_queue", asyncio.Queue())
     monkeypatch.setattr(utterance_pipeline, "utterance_processing_queue", asyncio.Queue())
-    monkeypatch.setattr(utterance_pipeline, "analysis_result_queue", asyncio.Queue())
+    monkeypatch.setattr(utterance_pipeline, "coach_results", asyncio.Queue())
     monkeypatch.setattr(utterance_pipeline, "seen", set())
     monkeypatch.setattr(utterance_pipeline, "seen_order", deque())
-    monkeypatch.setattr(utterance_pipeline, "UTTERANCE_AGENT_TIMEOUT_SECONDS", TEST_AGENT_TIMEOUT_SECONDS)
+    monkeypatch.setattr(utterance_pipeline, "AGENT_CALL_TIMEOUT_SECONDS", TEST_AGENT_TIMEOUT_SECONDS)
 
 
 async def run_worker_until(worker, queue: asyncio.Queue):
@@ -50,18 +50,18 @@ async def run_worker_until(worker, queue: asyncio.Queue):
 
 async def test_filter_agent_keeps_processing_after_a_hanging_and_a_failing_call(monkeypatch):
     keep_message = type("Message", (), {"content": utterance_pipeline.KEEP_DECISION})()
-    monkeypatch.setattr(utterance_pipeline, "stream_analyzer_agent", FlakyAgent({"messages": [keep_message]}))
+    monkeypatch.setattr(utterance_pipeline, "utterance_filter_agent", FlakyAgent({"messages": [keep_message]}))
     for text in [HANG, FAIL, OK]:
         await utterance_pipeline.utterance_incoming_queue.put(build_utterance(text))
-    utterance = await run_worker_until(utterance_pipeline.run_filter_agent, utterance_pipeline.utterance_processing_queue)
+    utterance = await run_worker_until(utterance_pipeline.run_filter_worker, utterance_pipeline.utterance_processing_queue)
     assert utterance.text == OK
 
 
 async def test_english_coach_agent_keeps_processing_after_a_hanging_and_a_failing_call(monkeypatch):
-    analysis = AnalysisResult(findings=[])
-    monkeypatch.setattr(utterance_pipeline, "data_processor_agent", FlakyAgent({"structured_response": analysis}))
+    analysis = CoachResult(findings=[])
+    monkeypatch.setattr(utterance_pipeline, "english_coach_agent", FlakyAgent({"structured_response": analysis}))
     for text in [HANG, FAIL, OK]:
         await utterance_pipeline.utterance_processing_queue.put(build_utterance(text))
-    utterance, result = await run_worker_until(utterance_pipeline.run_english_coach_agent, utterance_pipeline.analysis_result_queue)
+    utterance, result = await run_worker_until(utterance_pipeline.run_coach_worker, utterance_pipeline.coach_results)
     assert utterance.text == OK
     assert result == analysis
