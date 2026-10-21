@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections import deque
 
 import httpx
@@ -13,6 +14,7 @@ from sayvero.constants import (
     MAX_SEEN_UTTERANCES,
     NEW_UTTERANCE_EVENT,
     QUEUE_MAX_SIZE,
+    UTTERANCE_AGENT_TIMEOUT_SECONDS,
 )
 from sayvero.database import SessionLocal
 from sayvero.models import AnalysisResult, FindingEntity, NewUtterance
@@ -22,6 +24,7 @@ utterance_processing_queue: asyncio.Queue[NewUtterance] = asyncio.Queue(maxsize=
 analysis_result_queue: asyncio.Queue[tuple[NewUtterance, AnalysisResult]] = asyncio.Queue(maxsize=QUEUE_MAX_SIZE)
 seen = set()
 seen_order = deque()
+logger = logging.getLogger(__name__)
 
 
 async def listen_for_new_utterances():
@@ -49,22 +52,30 @@ def is_new_utterance(utterance: NewUtterance) -> bool:
 async def run_filter_agent():
     while True:
         utterance: NewUtterance = await utterance_incoming_queue.get()
-        if is_new_utterance(utterance):
-            response = await stream_analyzer_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
-            decision = response["messages"][-1].content
-            print(f"{decision}: {utterance.text}")
-            if decision == KEEP_DECISION:
-                await utterance_processing_queue.put(utterance)
+        try:
+            if is_new_utterance(utterance):
+                request = stream_analyzer_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
+                response = await asyncio.wait_for(request, UTTERANCE_AGENT_TIMEOUT_SECONDS)
+                decision = response["messages"][-1].content
+                print(f"{decision}: {utterance.text}")
+                if decision == KEEP_DECISION:
+                    await utterance_processing_queue.put(utterance)
+        except Exception:
+            logger.exception("Filter agent failed on utterance: %s", utterance.text)
         utterance_incoming_queue.task_done()
 
 
 async def run_english_coach_agent():
     while True:
         utterance = await utterance_processing_queue.get()
-        response = await data_processor_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
-        analysis: AnalysisResult = response["structured_response"]
-        print(analysis.findings)
-        await analysis_result_queue.put((utterance, analysis))
+        try:
+            request = data_processor_agent.ainvoke({"messages": [{"role": "user", "content": utterance.text}]})
+            response = await asyncio.wait_for(request, UTTERANCE_AGENT_TIMEOUT_SECONDS)
+            analysis: AnalysisResult = response["structured_response"]
+            print(analysis.findings)
+            await analysis_result_queue.put((utterance, analysis))
+        except Exception:
+            logger.exception("English coach agent failed on utterance: %s", utterance.text)
         utterance_processing_queue.task_done()
 
 
